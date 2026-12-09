@@ -1,5 +1,5 @@
 /* Aguaman SelectPro — service worker */
-const CACHE = 'aguaman-selectpro-v1';
+const CACHE = 'aguaman-selectpro-v2';
 const SHELL = [
   './',
   './index.html',

@@ -818,6 +818,18 @@ select option{background:var(--bg2);color:var(--ink)}
         <p class="hint" style="margin-top:10px;">* Capacity corrected to your design ambient temperatures.</p>
       </div>
 
+      <div class="card" style="display:none;">
+        <div class="card-label">Technical Datasheet — Selected Models</div>
+        <div class="table-scroll">
+          <table class="gtable" id="dsTablePool">
+            <thead></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="hint ds-note" style="margin-top:10px;"></p>
+        <p class="hint" style="margin-top:4px;">Specifications as published by Aguaman. The manufacturer reserves the right to modify them without notice.</p>
+      </div>
+
       <div class="card"><div class="just" id="justBlock"></div></div>
 
       <div class="card" id="featuresBlock" style="display:none;">
@@ -949,6 +961,18 @@ select option{background:var(--bg2);color:var(--ink)}
         <p class="hint" style="margin-top:10px;">* Capacity corrected to your design ambient temperature.</p>
       </div>
 
+      <div class="card" style="display:none;">
+        <div class="card-label">Technical Datasheet — Selected Models</div>
+        <div class="table-scroll">
+          <table class="gtable" id="dsTableDom">
+            <thead></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="hint ds-note" style="margin-top:10px;"></p>
+        <p class="hint" style="margin-top:4px;">Specifications as published by Aguaman. The manufacturer reserves the right to modify them without notice.</p>
+      </div>
+
       <div class="card"><div class="just" id="domJust"></div></div>
 
       <div class="card">
@@ -1059,12 +1083,6 @@ select option{background:var(--bg2);color:var(--ink)}
       </div>
 
       <div class="card">
-        <div class="detail-col-label">Machine Capacity Correction — Source &amp; Tank Temperature</div>
-        <div id="indCapDetail"></div>
-        <p class="hint" style="margin-top:10px;">How much each model actually delivers at your source and tank temperatures, relative to its catalogue rating. Selection matches this delivered capacity against the design load.</p>
-      </div>
-
-      <div class="card">
         <div class="card-label">Design Loads</div>
         <div class="summary-strip" id="indStrip"></div>
       </div>
@@ -1078,6 +1096,18 @@ select option{background:var(--bg2);color:var(--ink)}
           </table>
         </div>
         <p class="hint" style="margin-top:10px;">* Corrected to your source and tank temperatures (rated value in brackets). COP and L/h estimated at the same conditions.</p>
+      </div>
+
+      <div class="card" style="display:none;">
+        <div class="card-label">Technical Datasheet — Selected Models</div>
+        <div class="table-scroll">
+          <table class="gtable" id="dsTableInd">
+            <thead></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="hint ds-note" style="margin-top:10px;"></p>
+        <p class="hint" style="margin-top:4px;">Specifications as published by Aguaman. The manufacturer reserves the right to modify them without notice.</p>
       </div>
 
       <div class="card"><div class="just" id="indJust"></div></div>
@@ -1230,7 +1260,7 @@ const CAT={
       {m:'AWS038', s:'Wolf', h1:15.7,h2:13.5,c1:11.5,c2:8,   cop:'5.0', eer:'2.2', flow:'6'},
       {m:'AWS055', s:'Wolf', h1:24.1,h2:19,  c1:17.3,c2:14.7,cop:'4.5', eer:'2.8', flow:'9'},
       {m:'AWS080', s:'Wolf', h1:35,  h2:27,  c1:25,  c2:21.8,cop:'5.0', eer:'2.7', flow:'14'},
-      {m:'AWS105', s:'Wolf', h1:45,  h2:36,  c1:35,  c2:30,  cop:'4.6', eer:'2.8', flow:'19.5'},
+      {m:'AWS105', s:'Wolf', h1:45,  h2:36,  c1:35,  c2:30,  cop:'4.6', eer:'2.8', flow:'19.3'},
       {m:'AWS115', s:'Wolf', h1:55,  h2:43,  c1:42,  c2:36,  cop:'4.5', eer:'2.7', flow:'23'},
       {m:'AWS195', s:'Wolf', h1:70,  h2:53,  c1:53,  c2:45,  cop:'4.5', eer:'2.7', flow:'30'},
       {m:'AOS200', s:'Oryx', h1:90,  h2:75,  c1:70,  c2:60,  cop:'4.7', eer:'2.80', flow:'38.7'},
@@ -1264,6 +1294,244 @@ const CAT={
     ]
   }
 };
+
+
+/* ================================================================
+   TECHNICAL DATASHEETS — verbatim from the Aguaman catalogues
+   Pool on-off : AGUAMAN CATALOGUE - ON OFF POOL HEAT PUMP (29-01-2024)
+                 AWS105 from its dedicated data sheet (supersedes catalogue)
+   APH         : AGUAMAN AIR SOURCE HIGH TEMPERATURE HEAT PUMP
+   AMWS        : AGUAMAN WATER SOURCE HEAT PUMP, electricals restated at
+                 COP 3.0 per Aguaman instruction (currents and maximum draw
+                 scaled by each model's own catalogue power/current ratio)
+================================================================= */
+const DS_POOL_COMMON={throttle:'Electronic expansion valve (EEV)',fan:'Low noise high efficiency axial type',
+  fin:'Hydrophilic coated aluminium fin',tube:'Inner groove tube',hx:'Titanium in PVC',
+  ctrl:'Intelligent & LCD',amb:'-10°C ~ +53°C',cab:'Galvanized powder coated steel'};
+const DS_POOL={
+  AWS020:{hc1:9.3,hp1:1.3,cop1:7.1,hc2:7,hp2:1.52,cop2:4.6,cc1:5.5,cp1:1.57,eer1:3.5,cc2:5,cp2:2.2,eer2:2.2,supply:'220V/1N/50Hz',iH:'6.36',iC:'7.3',iMax:'8.5',comp:'Rotary',fanDir:'Horizontal',fanNo:1,refrig:'R410A/R407C',noise:'≤ 50',pipe:'1 1/2"',flow:'2',size:'930*280*563',nw:'53'},
+  AWS030:{hc1:13.5,hp1:1.98,cop1:6.8,hc2:11.5,hp2:2.3,cop2:5,cc1:9,cp1:2.57,eer1:3.5,cc2:7.5,cp2:3.2,eer2:2.3,supply:'220V/1N/50Hz',iH:'10',iC:'11.9',iMax:'13.5',comp:'Rotary',fanDir:'Horizontal',fanNo:1,refrig:'R410A/R407C',noise:'≤ 50',pipe:'1 1/2"',flow:'4',size:'1000*300*620',nw:'63'},
+  AWS038:{hc1:15.7,hp1:2.4,cop1:6.5,hc2:13.5,hp2:2.7,cop2:5,cc1:11.5,cp1:3.2,eer1:3.5,cc2:8,cp2:3.5,eer2:2.2,supply:'220V/1N/50Hz',iH:'11.45',iC:'12.8',iMax:'14.8',comp:'Scroll',fanDir:'Vertical',fanNo:1,refrig:'R410A/R407C',noise:'≤ 60',pipe:'1 1/2"',flow:'6',size:'600*600*635',nw:'80'},
+  AWS055:{hc1:24.1,hp1:4.1,cop1:5.8,hc2:19,hp2:4.2,cop2:4.5,cc1:17.3,cp1:4.5,eer1:3.8,cc2:14.7,cp2:5.2,eer2:2.8,supply:'380-415V/3N/50Hz',iH:'6.2 x 3',iC:'7.0 x 3',iMax:'10.3 x 3',comp:'Scroll',fanDir:'Vertical',fanNo:1,refrig:'R410A/R407C',noise:'≤ 60',pipe:'1 1/2"',flow:'9',size:'740*740*835',nw:'110'},
+  AWS080:{hc1:35,hp1:6.7,cop1:5.2,hc2:27,hp2:5.4,cop2:5,cc1:25,cp1:6.7,eer1:3.7,cc2:21.8,cp2:7.8,eer2:2.7,supply:'380-415V/3N/50Hz',iH:'12.6 x 3',iC:'12.1 x 3',iMax:'16.4 x 3',comp:'Scroll',fanDir:'Vertical',fanNo:1,refrig:'R410A/R407C',noise:'≤ 56',pipe:'2" / 1 1/2"',flow:'14',size:'1480*845*995 / 740*740*835',nw:'210 / 120'},
+  AWS105:{hc1:45,hp1:7.6,cop1:5.9,hc2:36,hp2:7.7,cop2:4.6,cc1:35,cp1:9.2,eer1:3.8,cc2:30,cp2:10.6,eer2:2.8,supply:'380-415V/3N/50Hz',iH:'16 x 3',iC:'17.1 x 3',iMax:'24 x 3',comp:'Scroll',fanDir:'Vertical',fanNo:1,refrig:'R410A',noise:'≤ 56',pipe:'2"',flow:'19.3',size:'900*900*838',nw:'190',fin:'Hydrophilic aluminium'},
+  AWS115:{hc1:55,hp1:9.3,cop1:5.9,hc2:43,hp2:9.5,cop2:4.5,cc1:42,cp1:11.4,eer1:3.6,cc2:36,cp2:13,eer2:2.7,supply:'380-415V/3N/50Hz',iH:'16.2 x 3',iC:'17.8 x 3',iMax:'22 x 3',comp:'Scroll',fanDir:'Vertical',fanNo:2,refrig:'R410A/R407C',noise:'≤ 56',pipe:'2"',flow:'23',size:'1480*845*995',nw:'236'},
+  AWS195:{hc1:70,hp1:11.7,cop1:5.8,hc2:53,hp2:11.89,cop2:4.5,cc1:53,cp1:14,eer1:3.7,cc2:45,cp2:16.6,eer2:2.7,supply:'380-415V/3N/50Hz',iH:'24.7 x 3',iC:'24 x 3',iMax:'32.6 x 3',comp:'Scroll',fanDir:'Vertical',fanNo:2,refrig:'R410A/R407C',noise:'≤ 58',pipe:'2"',flow:'30',size:'1480*845*995',nw:'255'},
+  AOS200:{hc1:90,hp1:15.52,cop1:5.8,hc2:75,hp2:15.96,cop2:4.7,cc1:70,cp1:18.51,eer1:3.8,cc2:60,cp2:21.35,eer2:2.8,supply:'380-415V/3N/50Hz',iH:'26.7',iC:'35.6',iMax:'49',comp:'Scroll',fanDir:'Vertical',fanNo:2,refrig:'R410A',noise:'≤ 69',pipe:'2 1/2"',flow:'38.7',size:'1700*950*2100',nw:'570'},
+  AOS250:{hc1:114,hp1:19.37,cop1:5.9,hc2:89,hp2:19.38,cop2:4.6,cc1:88,cp1:23.14,eer1:3.8,cc2:75,cp2:26.69,eer2:2.8,supply:'380-415V/3N/50Hz',iH:'35.8',iC:'44.7',iMax:'58',comp:'Scroll',fanDir:'Vertical',fanNo:2,refrig:'R410A',noise:'≤ 71',pipe:'2 1/2"',flow:'49.1',size:'2000*950*2100',nw:'590'},
+  AOS300:{hc1:135,hp1:23.28,cop1:5.8,hc2:107,hp2:23.36,cop2:4.6,cc1:106,cp1:27.77,eer1:3.8,cc2:90,cp2:31.92,eer2:2.81,supply:'380-415V/3N/50Hz',iH:'45.4',iC:'52.7',iMax:'65',comp:'Scroll',fanDir:'Vertical',fanNo:2,refrig:'R410A',noise:'≤ 73',pipe:'2 1/2"',flow:'58',size:'2000*1100*2050',nw:'685'},
+  AOS400:{hc1:183,hp1:31.53,cop1:5.8,hc2:143,hp2:31.7,cop2:4.5,cc1:141,cp1:37.41,eer1:3.76,cc2:120,cp2:43.17,eer2:2.77,supply:'380-415V/3N/50Hz',iH:'58.5',iC:'69.7',iMax:'98',comp:'Scroll',fanDir:'Vertical',fanNo:4,refrig:'R410A',noise:'≤ 71',pipe:'4"',flow:'78.6',size:'2240*1200*2300',nw:'790'},
+  AOS500:{hc1:225,hp1:38.7,cop1:5.82,hc2:178,hp2:38.76,cop2:4.6,cc1:176,cp1:46,eer1:3.82,cc2:149,cp2:53.57,eer2:2.79,supply:'380-415V/3N/50Hz',iH:'71.6',iC:'89.4',iMax:'116',comp:'Scroll',fanDir:'Vertical',fanNo:4,refrig:'R410A',noise:'≤ 73',pipe:'4"',flow:'96.7',size:'2240*1260*2200',nw:'800'},
+  AOS600:{hc1:270,hp1:46.6,cop1:5.8,hc2:228,hp2:48.51,cop2:4.7,cc1:210,cp1:56,eer1:3.75,cc2:180,cp2:65.69,eer2:2.74,supply:'380-415V/3N/50Hz',iH:'90.8',iC:'105.4',iMax:'130',comp:'Scroll',fanDir:'Vertical',fanNo:4,refrig:'R410A',noise:'≤ 74',pipe:'4"',flow:'116.1',size:'2240*1260*2200',nw:'850'},
+  AOS800:{hc1:370,hp1:62.1,cop1:5.9,hc2:285,hp2:62.0,cop2:4.6,cc1:278,cp1:73,eer1:3.8,cc2:240,cp2:86.0,eer2:2.79,supply:'380-415V/3N/50Hz',iH:'117',iC:'129.4',iMax:'200',comp:'Scroll',fanDir:'Vertical',fanNo:4,refrig:'R410A',noise:'≤ 74',pipe:'4"',flow:'153',size:'2300*2270*2300',nw:'2050'},
+  AOS1000:{hc1:450,hp1:77.3,cop1:5.82,hc2:356,hp2:77.39,cop2:4.6,cc1:352,cp1:92.6,eer1:3.8,cc2:298,cp2:107.97,eer2:2.76,supply:'380-415V/3N/50Hz',iH:'143.2',iC:'178.8',iMax:'234',comp:'Scroll',fanDir:'Vertical',fanNo:4,refrig:'R410A',noise:'≤ 76',pipe:'6"',flow:'193.5',size:'2300*2270*2300',nw:'2400'}
+};
+const DS_FALCON_COMMON={amb:'-7 ~ 53 °C',outlet:'28 / 40',
+  ctrl:'Micro processor based digital wire controller with LCD display',
+  fan:'Aluminium',cab:'Galvanized steel with powder coating',refrig:'R410a',
+  hx:'Titanium tube in PVC shell',air:'Top discharge'};
+const DS_FALCON={
+  FSINV125:{supply:'220-240/50 or 60/1',h1:'3.5~12.5',hp1:'0.3~1.9',cop1:'6.5~12.6',h2:'3~9.5',hp2:'0.43~1.83',cop2:'5.2~7',c1:'3~9.5',cp1:'0.73~2.7',eer1:'3.51~4.1',c2:'3~7.8',cp2:'0.9~2.8',eer2:'2.8~3.3',flow:'5.4',dp:'5',comp:'Rotary',qty:'1',conn:'DN50',dim:'720*630*750',nw:'72'},
+  FSINV200:{supply:'220-240/50 or 60/1, 380-415/50 or 60/3',h1:'5~20',hp1:'0.4~3.6',cop1:'5.6~12.5',h2:'4.5~16',hp2:'0.7~3.6',cop2:'4.5~6.5',c1:'4~16',cp1:'1~4.4',eer1:'3.6~4.1',c2:'3.5~13.5',cp2:'1~4.8',eer2:'2.85~3.4',flow:'8.6',dp:'7',comp:'Rotary',qty:'1',conn:'DN50',dim:'850*745*875',nw:'120'},
+  FSINV250:{supply:'220-240/50 or 60/1, 380-415/50 or 60/3',h1:'6~25',hp1:'0.5~4.5',cop1:'5.5~12',h2:'5~20',hp2:'0.8~4.7',cop2:'4.3~6.4',c1:'5~18',cp1:'1.3~5',eer1:'3.6~4',c2:'4~16',cp2:'1.2~5.6',eer2:'2.8~3.4',flow:'10.8',dp:'13',comp:'Rotary',qty:'1',conn:'DN50',dim:'800*745*880',nw:'135'},
+  FSINV350:{supply:'380-415/50/3, 380-460/60/3',h1:'6~35',hp1:'0.5~5.8',cop1:'6~12',h2:'5~26',hp2:'0.6~5.6',cop2:'4.64~8.3',c1:'6.2~24',cp1:'1.5~6.8',eer1:'3.5~4.1',c2:'5.5~20',cp2:'1.6~7.2',eer2:'2.8~3.5',flow:'15.0',dp:'15',comp:'Rotary',qty:'1',conn:'DN40',dim:'740*740*835',nw:'135'},
+  FSINV430:{supply:'380-415/50 or 60/3',h1:'5~43',hp1:'0.35~8',cop1:'5.4~14.3',h2:'8~32',hp2:'1.1~7.2',cop2:'4.4~7.3',c1:'8~30',cp1:'2~8.2',eer1:'3.65~4.1',c2:'7~25',cp2:'2.1~8.9',eer2:'2.8~3.4',flow:'18.5',dp:'15',comp:'Rotary',qty:'1',conn:'DN65',dim:'1480*845*995',nw:'230'},
+  FSINV520:{supply:'380-415/50 or 60/3',h1:'6~52',hp1:'0.43~9.8',cop1:'5.3~14.1',h2:'9~39',hp2:'1.3~9.1',cop2:'4.3~7.1',c1:'9~35',cp1:'2.3~9.7',eer1:'3.60~4.0',c2:'8~30',cp2:'2.4~10.7',eer2:'2.8~3.3',flow:'22.4',dp:'17',comp:'Rotary',qty:'1',conn:'DN65',dim:'1480*845*995',nw:'235'},
+  FSINV650:{supply:'380-415/50 or 60/3',h1:'9~65',hp1:'0.58~12',cop1:'5.4~15.5',h2:'12.5~50',hp2:'1.8~11.1',cop2:'4.5~6.9',c1:'10~41',cp1:'2.6~11.5',eer1:'3.6~3.9',c2:'10~36',cp2:'3.1~12.8',eer2:'2.8~3.2',flow:'27.9',dp:'17',comp:'Scroll',qty:'1',conn:'DN65',dim:'1480*845*995',nw:'235'},
+  FSINV850:{supply:'380-415/50 or 60/3',h1:'10~85',hp1:'0.7~16',cop1:'5.3~14.3',h2:'15~68',hp2:'2.1~15.4',cop2:'4.4~7.1',c1:'15~60',cp1:'3.7~16.9',eer1:'3.6~4.1',c2:'13~50',cp2:'3.8~18',eer2:'2.8~3.4',flow:'36.5',dp:'23',comp:'Rotary',qty:'2',conn:'DN80',dim:'1700*950*2100',nw:'570'},
+  FSINV1080:{supply:'380-415/50 or 60/3',h1:'12.5~108',hp1:'0.8~19.7',cop1:'5.5~15.6',h2:'18~81',hp2:'2.5~18',cop2:'4.5~7.2',c1:'16~75',cp1:'4~21',eer1:'3.6~4.0',c2:'13.5~65',cp2:'4.4~23.2',eer2:'2.8~3.2',flow:'46.4',dp:'23',comp:'Scroll',qty:'2',conn:'DN80',dim:'1700*950*2100',nw:'590'},
+  FSINV1300:{supply:'380-415/50 or 60/3',h1:'18~130',hp1:'1.1~24',cop1:'5.4~16.3',h2:'25~100',hp2:'3.5~22.3',cop2:'4.48~7.1',c1:'20~83',cp1:'5~23',eer1:'3.6~4.0',c2:'19~72',cp2:'6~25.7',eer2:'2.8~3.2',flow:'20~56',dp:'24',comp:'Scroll',qty:'2',conn:'DN90',dim:'2000*950*2150',nw:'650'},
+  FSINV1700:{supply:'380-415/50 or 60/3',h1:'20~170',hp1:'1.3~31.5',cop1:'5.39~15.4',h2:'30~136',hp2:'4.2~30.5',cop2:'4.46~7.1',c1:'30~120',cp1:'7.3~33.3',eer1:'3.6~4.1',c2:'25~100',cp2:'7.6~35.7',eer2:'2.8~3.3',flow:'26~73',dp:'23',comp:'Rotary or Scroll',qty:'2',conn:'DN110',dim:'2240*1200*2300',nw:'790'},
+  FSINV2150:{supply:'380-415/50 or 60/3',h1:'25~215',hp1:'1.6~39',cop1:'5.5~15.6',h2:'36~162',hp2:'5~36',cop2:'4.5~7.2',c1:'32~150',cp1:'8~41.7',eer1:'3.6~4.0',c2:'27~130',cp2:'8.4~46.4',eer2:'2.8~3.2',flow:'32~92',dp:'27',comp:'Rotary or Scroll',qty:'4 or 2',conn:'DN100',dim:'2240*1200*2300',nw:'800'},
+  FSINV2650:{supply:'380-415/50 or 60/3',h1:'30~265',hp1:'2~45',cop1:'5.8~15',h2:'44~208',hp2:'6~44',cop2:'4.7~7.3',c1:'40~176',cp1:'10~46',eer1:'3.8~4',c2:'35~156',cp2:'10.6~53',eer2:'2.9~3.3',flow:'39~114',dp:'33',comp:'Scroll',qty:'4 or 2',conn:'DN100',dim:'2274*1254*2195',nw:'830'},
+  FSINV3520:{supply:'380-415/3N~/50',h1:'352',hp1:'58.20',cop1:'6.05',h2:'264',hp2:'53.30',cop2:'4.95',c1:'240',cp1:'60.50',eer1:'3.97',c2:'206',cp2:'69.80',eer2:'2.95',flow:'151.3',dp:'42',comp:'Scroll',qty:'4 or 2',conn:'DN125',dim:'2800*2240*2050',nw:'2150'},
+  FSINV4360:{supply:'380-415/3N~/50',h1:'436',hp1:'72.5',cop1:'6',h2:'330',hp2:'67.00',cop2:'4.90',c1:'300',cp1:'76.0',eer1:'3.95',c2:'264',cp2:'90.00',eer2:'2.93',flow:'187.4',dp:'45',comp:'Scroll',qty:'4 or 2',conn:'DN150',dim:'2800*2240*2300',nw:'2400'}
+};
+const DS_APH_COMMON={amb:'5 ~ 53 °C',ratedOut:'65 °C',maxOut:'70 °C (80 °C achievable — optional)',
+  supply:'380-415 V / 50 Hz / 3N',ctrl:'Micro processor based digital wire controller with LCD display',
+  cab:'Galvanized steel with powder coating',evap:'Hydrophilic coated aluminium fin-copper tube',
+  compType:'Fully closed scroll type',startMode:'Directly start',refrig:'R134a',
+  hxType:'S/S shell & titanium tube',throttle:'Electronic expansion valve',
+  prot:'High & low pressure, anti-freeze, high temperature, water ΔT, overload, lack phase, reverse phase'};
+const DS_APH={
+  APH013:{cap:12.7,pw:4.1,amp:6.6,pwMax:6.15,ampMax:10,cop:3.09,compQty:'1',flow:'4.0',dp:'≤ 50',dn:'DN25',noise:'≤ 58',dim:'855*775*1095',nw:160},
+  APH018:{cap:17.8,pw:5.8,amp:9.3,pwMax:8.7,ampMax:14,cop:3.06,compQty:'2',flow:'5.0',dp:'≤ 55',dn:'DN25',noise:'≤ 63',dim:'855*775*1095',nw:200},
+  APH026:{cap:25.5,pw:8.5,amp:13.6,pwMax:12.75,ampMax:20.4,cop:3.0,compQty:'2',flow:'8.0',dp:'≤ 55',dn:'DN40',noise:'≤ 63',dim:'1550*845*1180',nw:400},
+  APH040:{cap:38.3,pw:12.4,amp:19.8,pwMax:18.6,ampMax:29.7,cop:3.08,compQty:'2',flow:'12.0',dp:'≤ 60',dn:'DN40',noise:'≤ 66',dim:'850*1585*1525',nw:480},
+  APH050:{cap:55.0,pw:17.7,amp:28,pwMax:26.55,ampMax:42.1,cop:3.1,compQty:'2',flow:'15.5',dp:'≤ 60',dn:'DN50',noise:'≤ 68',dim:'2000*950*2150',nw:550},
+  APH065:{cap:63.8,pw:20.6,amp:31.4,pwMax:30.9,ampMax:47.1,cop:3.09,compQty:'2',flow:'19.5',dp:'≤ 65',dn:'DN50',noise:'≤ 68',dim:'2000*950*2150',nw:600},
+  APH080:{cap:78,pw:25,amp:34.0,pwMax:37.5,ampMax:51,cop:3.1,compQty:'2',flow:'22',dp:'≤ 65',dn:'DN50',noise:'≤ 71',dim:'2000*950*2150',nw:635},
+  APH085:{cap:85,pw:27.5,amp:41.4,pwMax:41.3,ampMax:62,cop:3.09,compQty:'2',flow:'24',dp:'≤ 65',dn:'DN50',noise:'≤ 72',dim:'2010*1170*2030',nw:790},
+  APH105:{cap:105,pw:34.09,amp:51.4,pwMax:51.4,ampMax:77.1,cop:3.08,compQty:'2 or 4',flow:'30',dp:'≤ 65',dn:'DN50',noise:'≤ 73',dim:'2010*1170*2030',nw:835},
+  APH125:{cap:125,pw:40.45,amp:61,pwMax:60.68,ampMax:91.6,cop:3.09,compQty:'2 or 4',flow:'35.8',dp:'≤ 65',dn:'DN65',noise:'≤ 73',dim:'2120*2010*2110',nw:840},
+  APH165:{cap:165,pw:53.39,amp:82.4,pwMax:80.09,ampMax:123.7,cop:3.09,compQty:'2 or 4',flow:'47.29',dp:'≤ 65',dn:'DN80',noise:'≤ 73',dim:'2120*2010*2110',nw:1230},
+  APH190:{cap:190,pw:61.48,amp:94.4,pwMax:92.22,ampMax:170.6,cop:3.09,compQty:'4',flow:'54.45',dp:'≤ 65',dn:'DN80',noise:'≤ 73',dim:'2330*2060*2110',nw:1450},
+  APH260:{cap:260,pw:84.14,amp:129,pwMax:126.21,ampMax:224.3,cop:3.09,compQty:'8',flow:'74.5',dp:'≤ 65',dn:'DN100',noise:'≤ 73',dim:'2300*2270*2300',nw:1850}
+};
+const DS_AMWS_COMMON={ratedOut:'65 °C',maxOut:'75 °C',supply:'3N / 380 V / 50 Hz',
+  compType:'DC scroll type',startMode:'Variable frequency drive',
+  hxType:'Shell & tube (titanium) heat exchanger',refrig:'R134A',
+  prot:'High & low pressure, anti-freeze, high temperature, overload, reverse phase, lack of phase'};
+const DS_AMWS={
+  AMWS012:{cap:12.5,pw:4.17,amp:7.3,pwMax:5.42,ampMax:10.0,cop:'3.0',lph:239,flow:'3.5',dp:'≤ 50',dn:'DN25',pipeType:'Inner thread',srcFlow:'2.4',srcDp:'≤ 50',srcDn:'DN25',refrigQty:'1.9',noise:'52',dim:'1110*510*1150',nw:101},
+  AMWS020:{cap:21,pw:7.0,amp:14.0,pwMax:8.83,ampMax:16.7,cop:'3.0',lph:401,flow:'6.0',dp:'≤ 55',dn:'DN25',pipeType:'Inner thread',srcFlow:'4.0',srcDp:'≤ 50',srcDn:'DN25',refrigQty:'2.8',noise:'55',dim:'1110*510*1150',nw:136},
+  AMWS028:{cap:28,pw:9.33,amp:18.7,pwMax:12.0,ampMax:22.4,cop:'3.0',lph:535,flow:'8.0',dp:'≤ 55',dn:'DN25',pipeType:'Inner thread',srcFlow:'5.4',srcDp:'≤ 50',srcDn:'DN25',refrigQty:'3',noise:'58',dim:'1110*510*1150',nw:165},
+  AMWS040:{cap:42,pw:14.0,amp:27.3,pwMax:18.25,ampMax:36.4,cop:'3.0',lph:802,flow:'12.0',dp:'≤ 60',dn:'DN40',pipeType:'Inner thread',srcFlow:'8.1',srcDp:'≤ 50',srcDn:'DN40',refrigQty:'2.8 x 2',noise:'58',dim:'960*510*1350',nw:290},
+  AMWS055:{cap:52,pw:17.33,amp:33.7,pwMax:31.33,ampMax:54.2,cop:'3.0',lph:993,flow:'14.9',dp:'≤ 60',dn:'DN40',pipeType:'Inner thread',srcFlow:'10.1',srcDp:'≤ 60',srcDn:'DN40',refrigQty:'6.5 x 2',noise:'62',dim:'960*510*1350',nw:335},
+  AMWS065:{cap:63,pw:21.0,amp:40.8,pwMax:23.5,ampMax:41.8,cop:'3.0',lph:1202,flow:'18',dp:'≤ 60',dn:'DN40',pipeType:'Inner thread',srcFlow:'12.2',srcDp:'≤ 62',srcDn:'DN40',refrigQty:'',noise:'62',dim:'1550*750*1350',nw:460},
+  AMWS085:{cap:84,pw:28.0,amp:54.6,pwMax:40.33,ampMax:68.7,cop:'3.0',lph:1604,flow:'24',dp:'≤ 70',dn:'DN50',pipeType:'Flange',srcFlow:'16.3',srcDp:'≤ 70',srcDn:'DN50',refrigQty:'',noise:'65',dim:'1550*750*1350',nw:635},
+  AMWS100:{cap:105,pw:35.0,amp:77.4,pwMax:47.89,ampMax:94.9,cop:'3.0',lph:2005,flow:'30',dp:'≤ 70',dn:'DN80',pipeType:'Flange',srcFlow:'20.4',srcDp:'≤ 70',srcDn:'DN65',refrigQty:'',noise:'54',dim:'2300*800*1500',nw:1350},
+  AMWS120:{cap:120,pw:40.0,amp:66.3,pwMax:54.63,ampMax:91.7,cop:'3.0',lph:2291,flow:'35',dp:'≤ 70',dn:'DN80',pipeType:'Flange',srcFlow:'26',srcDp:'≤ 70',srcDn:'DN80',refrigQty:'',noise:'68',dim:'2240*1200*1500',nw:850},
+  AMWS145:{cap:146,pw:48.67,amp:97.3,pwMax:78.38,ampMax:141.2,cop:'3.0',lph:2787,flow:'42',dp:'≤ 70',dn:'DN80',pipeType:'Flange',srcFlow:'29',srcDp:'≤ 70',srcDn:'DN80',refrigQty:'',noise:'52',dim:'2270*1300*1050',nw:800},
+  AMWS190:{cap:190,pw:63.33,amp:119.1,pwMax:85.42,ampMax:158.2,cop:'3.0',lph:3628,flow:'54.3',dp:'≤ 70',dn:'DN80',pipeType:'Flange',srcFlow:'37.0',srcDp:'≤ 70',srcDn:'DN80',refrigQty:'',noise:'72',dim:'2000*1627*1520',nw:880}
+};
+
+function dsSpecs(code){
+  const P=DS_POOL[code];
+  if(P){const C=DS_POOL_COMMON;return[
+    ['Heating capacity (1) A26°C','kW',P.hc1],['Input power','kW',P.hp1],['COP','',P.cop1],
+    ['Heating capacity (2) A15°C','kW',P.hc2],['Input power','kW',P.hp2],['COP','',P.cop2],
+    ['Cooling capacity (1) A35°C','kW',P.cc1],['Input power','kW',P.cp1],['EER','',P.eer1],
+    ['Cooling capacity (2) A46°C','kW',P.cc2],['Input power','kW',P.cp2],['EER','',P.eer2],
+    ['Power supply','',P.supply],
+    ['Heating input current','A',P.iH],['Cooling input current','A',P.iC],['Max. current','A',P.iMax],
+    ['Compressor type','',P.comp],['Throttle type','',C.throttle],
+    ['Fan type','',C.fan],['Fan direction','',P.fanDir],['Fan No.','',P.fanNo],
+    ['Evaporator fin type','',P.fin||C.fin],['Evaporator tube type','',C.tube],
+    ['Heat exchanger type','',C.hx],['Controller type','',C.ctrl],
+    ['Ambient temperature','',C.amb],['Refrigerant','',P.refrig],
+    ['Low pressure protection','','Yes'],['High pressure protection','','Yes'],
+    ['Automatic defrosting system','','Yes'],['Overload protection','','Yes'],
+    ['Noise at 1 metre','dB(A)',P.noise],['Water pipe size','',P.pipe],
+    ['Water flow volume','m³/h',P.flow],['Cabinet','',C.cab],
+    ['Unit size (L*W*H)','mm',P.size],['Net weight','kg',P.nw]];}
+  const F=DS_FALCON[code];
+  if(F){const C=DS_FALCON_COMMON;return[
+    ['Power supply','V/Hz/Ph',F.supply],
+    ['Heating (1) A27°C — capacity','kW/h',F.h1],['Power consumption','kW',F.hp1],['COP','w/w',F.cop1],
+    ['Heating (2) A15°C — capacity','kW/h',F.h2],['Power consumption','kW',F.hp2],['COP','w/w',F.cop2],
+    ['Cooling (1) A35°C — capacity','kW/h',F.c1],['Power consumption','kW',F.cp1],['EER','w/w',F.eer1],
+    ['Cooling (2) A45°C — capacity','kW/h',F.c2],['Power consumption','kW',F.cp2],['EER','w/w',F.eer2],
+    ['Ambient temperature range','',C.amb],['Rated / max. outlet water temp.','°C',C.outlet],
+    ['Rated water flow rate','m³/h',F.flow],['Rated pressure drop','kPa',F.dp],
+    ['Controller','',C.ctrl],['Fan blade','',C.fan],['External cabinet','',C.cab],
+    ['Compressor type','',F.comp],['Compressor quantity','Nos.',F.qty],['Refrigerant','',C.refrig],
+    ['Water heat exchanger','',C.hx],['Water connection (inlet & outlet)','',F.conn],
+    ['Air discharge','',C.air],
+    ['Net dimension (W*D*H)','mm',F.dim],['Net weight','kg',F.nw]];}
+  const A=DS_APH[code];
+  if(A){const C=DS_APH_COMMON;return[
+    ['Rated heating capacity','kW',A.cap],['Rated input power','kW',A.pw],['Rated input current','A',A.amp],
+    ['Maximum input power','kW',A.pwMax],['Maximum input current','A',A.ampMax],
+    ['Performance coefficient (COP)','',A.cop],
+    ['Ambient temperature range','',C.amb],
+    ['Rated hot water output','',C.ratedOut],['Maximum hot water output','',C.maxOut],
+    ['Power supply','',C.supply],['Controller','',C.ctrl],['External cabinet','',C.cab],
+    ['Evaporator','',C.evap],['Compressor type','',C.compType],['Compressor start mode','',C.startMode],
+    ['Compressor quantity','set',A.compQty],['Refrigerant','',C.refrig],
+    ['Water side heat exchanger','',C.hxType],['Water flow','m³/h',A.flow],
+    ['Water pressure drop','kPa',A.dp],['Water pipe size','',A.dn],
+    ['Throttle type','',C.throttle],['Protections','',C.prot],
+    ['Noise','dB',A.noise],['Dimensions (L*W*H)','mm',A.dim],['Net weight','kg',A.nw]];}
+  const M=DS_AMWS[code];
+  if(M){const C=DS_AMWS_COMMON;return[
+    ['Rated heating capacity','kW',M.cap],['Rated power input','kW',M.pw],['Rated current','A',M.amp],
+    ['Maximum power input','kW',M.pwMax],['Maximum current','A',M.ampMax],
+    ['Performance coefficient (COP)','',M.cop],
+    ['Rated hot water production','L/h',M.lph],
+    ['Rated hot water output','',C.ratedOut],['Maximum hot water output','',C.maxOut],
+    ['Power supply','',C.supply],['Compressor type','',C.compType],['Compressor start mode','',C.startMode],
+    ['Refrigerant','',C.refrig],['Refrigerant charge','kg',M.refrigQty||'—'],
+    ['User side heat exchanger','',C.hxType],['User side water flow','m³/h',M.flow],
+    ['User side pressure drop','kPa',M.dp],['User side pipe size','',M.dn],
+    ['User side pipe type','',M.pipeType],
+    ['Source side water flow','m³/h',M.srcFlow],['Source side pressure drop','kPa',M.srcDp],
+    ['Source side pipe size','',M.srcDn],
+    ['Protections','',C.prot],['Noise','dB',M.noise],
+    ['Dimensions (L*W*H)','mm',M.dim],['Net weight','kg',M.nw]];}
+  return null;
+}
+
+/* Build the side-by-side datasheet for the Efficient + Economical options. */
+function dsBuild(eff,eco){
+  const cols=[];
+  const add=(cfg,role)=>{ if(!cfg)return; cfg.models.forEach(m=>{
+    let c=cols.find(x=>x.m===m.m);
+    if(!c){ c={m:m.m,roles:[]}; cols.push(c); }
+    c.roles.push(role+' ×'+m.units);
+  });};
+  add(eff,'Efficient'); add(eco,'Economical');
+  const live=cols.filter(c=>dsSpecs(c.m)).slice(0,4);
+  if(!live.length) return null;
+  const specs=live.map(c=>dsSpecs(c.m));
+  const rows=specs[0].map((r,i)=>[r[0],r[1]].concat(specs.map(s=>s[i]?s[i][2]:'—')));
+  return {cols:live.map(c=>({m:c.m,role:c.roles.join(' · ')})),rows,
+          missing:cols.filter(c=>!dsSpecs(c.m)).map(c=>c.m)};
+}
+
+function dsRender(tableId,ds){
+  const t=document.getElementById(tableId); if(!t) return;
+  const card=t.closest('.card');
+  if(!ds){ if(card) card.style.display='none'; return; }
+  if(card) card.style.display='';
+  t.querySelector('thead').innerHTML='<tr><th style="min-width:170px;">Specification</th><th>Unit</th>'+
+    ds.cols.map(c=>`<th><b>${c.m}</b><br><span style="font-weight:400;font-size:11px;opacity:.75;text-transform:none;letter-spacing:0;">${c.role}</span></th>`).join('')+'</tr>';
+  t.querySelector('tbody').innerHTML=ds.rows.map(r=>
+    '<tr><td style="white-space:normal;">'+r[0]+'</td><td>'+(r[1]||'')+'</td>'+
+    r.slice(2).map(v=>'<td style="white-space:normal;">'+(v===''||v===null||v===undefined?'—':v)+'</td>').join('')+'</tr>').join('');
+  const note=card&&card.querySelector('.ds-note');
+  if(note) note.textContent=ds.missing.length?('Datasheet not yet loaded for: '+ds.missing.join(', ')+'.'):'';
+}
+
+/* PDF — returns the new y */
+function dsPDFSection(doc,ds,S){
+  const {MARGIN,MAXW,SANS,TEAL,INK,GRAY}=S; let y=S.y;
+  const n=ds.cols.length, labelW=50, unitW=12, colW=(MAXW-labelW-unitW)/n;
+  const br=need=>{ if(y+need>282){ doc.addPage(); y=20; return true;} return false; };
+  const header=()=>{
+    doc.setFont(SANS,'bold'); doc.setFontSize(7); doc.setTextColor(...TEAL);
+    doc.text('SPECIFICATION',MARGIN+1,y); doc.text('UNIT',MARGIN+labelW+1,y);
+    ds.cols.forEach((c,i)=>{
+      const x=MARGIN+labelW+unitW+i*colW+1;
+      doc.text(pdfSafe(c.m),x,y);
+      doc.setFont(SANS,'normal'); doc.setFontSize(6); doc.setTextColor(...GRAY);
+      doc.text(pdfSafe(c.role),x,y+3);
+      doc.setFont(SANS,'bold'); doc.setFontSize(7); doc.setTextColor(...TEAL);
+    });
+    y+=5; doc.setDrawColor(200,210,215); doc.setLineWidth(0.25);
+    doc.line(MARGIN,y,MARGIN+MAXW,y); y+=4;
+  };
+  br(26);
+  doc.setFont(SANS,'bold'); doc.setFontSize(10); doc.setTextColor(...TEAL);
+  doc.text('TECHNICAL DATASHEET — SELECTED MODELS',MARGIN,y);
+  doc.setDrawColor(...TEAL); doc.setLineWidth(0.35); doc.line(MARGIN,y+1.8,MARGIN+MAXW,y+1.8);
+  y+=7.5;
+  header();
+  doc.setFontSize(6.8);
+  ds.rows.forEach((r,ri)=>{
+    const cells=r.slice(2).map(v=>doc.splitTextToSize(pdfSafe(v===''||v==null?'—':v),colW-2));
+    const lab=doc.splitTextToSize(pdfSafe(r[0]),labelW-2);
+    const lines=Math.max(lab.length,...cells.map(c=>c.length));
+    const h=lines*3+2.2;
+    if(br(h+2)) header();
+    if(ri%2===0){ doc.setFillColor(241,246,248); doc.rect(MARGIN,y-3,MAXW,h,'F'); }
+    doc.setFont(SANS,'bold'); doc.setTextColor(...INK); doc.setFontSize(6.8);
+    doc.text(lab,MARGIN+1,y);
+    doc.setFont(SANS,'normal'); doc.setTextColor(...GRAY);
+    doc.text(pdfSafe(r[1]||''),MARGIN+labelW+1,y);
+    cells.forEach((c,i)=>doc.text(c,MARGIN+labelW+unitW+i*colW+1,y));
+    y+=h;
+  });
+  y+=2;
+  if(ds.missing.length){
+    br(8); doc.setFont(SANS,'normal'); doc.setFontSize(7.2); doc.setTextColor(...GRAY);
+    doc.text(pdfSafe('Datasheet not yet loaded for: '+ds.missing.join(', ')+'.'),MARGIN,y); y+=5;
+  }
+  br(8); doc.setFont(SANS,'normal'); doc.setFontSize(7.2); doc.setTextColor(...GRAY);
+  doc.text('Specifications as published by Aguaman. The manufacturer reserves the right to modify them without notice.',MARGIN,y);
+  y+=6;
+  return y;
+}
 
 /* Temperature-corrected capacity: linear interpolation between the two
    catalogue rating points, held flat beyond the warm point (conservative),
@@ -1451,6 +1719,7 @@ function generate(){
     `<tr><td><b>${md.m}</b></td><td>${md.s}</td><td>${capH(md,wA,cfg).toFixed(1)} kW</td><td>${capC(md,sA,cfg).toFixed(1)} kW</td><td>${md.cop}</td><td>${md.eer}</td><td>${md.flow}</td></tr>`
   ).join('')||'<tr><td colspan="7" style="text-align:center;color:var(--ink3);">—</td></tr>';
 
+  const dsData=dsBuild(eff,eco); dsRender('dsTablePool',dsData);
   const proj=document.getElementById('projectName').value.trim()||'this project';
   const mNote=mode==='cooling'?'Cooling is the primary design driver; heating load verified in parallel.':'Heating is the primary design driver; cooling load verified in parallel.';
   let j=`For <b>${proj}</b> (${L}×${Wd} m, ${V.toFixed(0)} m³), the winter calculation gives a base heating demand of <b>${kw(baseH)}</b> — pull-down q₁ = ${kw(qH1)} plus an average surface loss q₂ = ${kw(qH2)} from evaporation, convection and radiation at ${wA}°C ambient. The summer calculation yields a base cooling demand of <b>${kw(baseC)}</b> — cool-down q₁ = ${kw(qC1)}, solar gain ${kw(qSol)}, ambient air gain ${kw(qGain)}. After a safety factor of ×${S.toFixed(2)} for a ${pt} pool, design loads are <b>${kw(PH)}</b> heating and <b>${kw(PC)}</b> cooling. ${mNote} Unit capacities were corrected to site ambient (${wA}°C winter / ${sA}°C summer) by interpolating the catalogue rating points, so the selection reflects real cold-weather output rather than nameplate figures.`;
@@ -1481,6 +1750,7 @@ function generate(){
     theta, sA,sI,sD, wA,wI,wD, S, PH, PC, req, eff, eco,
     coolRows, heatRows,
     models:Object.values(chosen).map(md=>[md.m, md.s, capH(md,wA,cfg).toFixed(1)+' kW', capC(md,sA,cfg).toFixed(1)+' kW', md.cop, md.eer, md.flow]),
+    ds:dsData,
     just:j.replace(/<[^>]*>/g,''),
     features:feat
   };
@@ -1594,7 +1864,9 @@ function genDom(){
     <div class="features-type-label">${feat.label}</div>
     <div class="features-grid">${feat.items.map(f=>`<div class="feature-item"><span class="feature-bullet"></span><span>${f}</span></div>`).join('')}</div>`;
 
+  const dsData=dsBuild(eff,eco); dsRender('dsTableDom',dsData);
   window.DOM_REPORT={
+    ds:dsData,
     date:new Date().toLocaleString(),
     proj:document.getElementById('domProject').value.trim()||'—',
     ct, ctLabel:cfg.label+' — '+cfg.series,
@@ -1640,17 +1912,17 @@ const HT={
     key:'water', label:'Water-source high-temperature heat pump', series:'AMWS Series',
     rated:'Water 20-60 °C · Source water 12 °C', maxOut:80, ratedOut:60, tsR:12, tsMin:5, tsMax:45, srcName:'source water',
     models:[
-      {m:'AMWS012',cap:12.5,pw:2.7, cop:4.6, flow:'2.7', dn:'DN25',lph:239},
-      {m:'AMWS020',cap:21,  pw:4.5, cop:4.6, flow:'4.5', dn:'DN25',lph:401},
-      {m:'AMWS028',cap:28,  pw:6.0, cop:4.6, flow:'6.0', dn:'DN25',lph:535},
-      {m:'AMWS040',cap:42,  pw:9.2, cop:4.5, flow:'9.0', dn:'DN40',lph:802},
-      {m:'AMWS055',cap:52,  pw:10.8,cop:4.8, flow:'11.2',dn:'DN40',lph:993},
-      {m:'AMWS065',cap:63,  pw:13.5,cop:4.6, flow:'14.3',dn:'DN40',lph:1202},
-      {m:'AMWS085',cap:84,  pw:17.7,cop:4.7, flow:'18.2',dn:'DN50',lph:1604},
-      {m:'AMWS100',cap:105, pw:38,  cop:2.76,flow:'26',  dn:'DN80',lph:2005},
-      {m:'AMWS120',cap:120, pw:24.9,cop:4.8, flow:'24',  dn:'DN80',lph:2291},
-      {m:'AMWS145',cap:146, pw:36,  cop:4.06,flow:'25',  dn:'DN80',lph:2787},
-      {m:'AMWS190',cap:190, pw:38.8,cop:4.9, flow:'32.7',dn:'DN80',lph:3628}
+      {m:'AMWS012',cap:12.5,pw:4.17,cop:3.0,flow:'3.5',dn:'DN25',lph:239},
+      {m:'AMWS020',cap:21,pw:7.0,cop:3.0,flow:'6.0',dn:'DN25',lph:401},
+      {m:'AMWS028',cap:28,pw:9.33,cop:3.0,flow:'8.0',dn:'DN25',lph:535},
+      {m:'AMWS040',cap:42,pw:14.0,cop:3.0,flow:'12.0',dn:'DN40',lph:802},
+      {m:'AMWS055',cap:52,pw:17.33,cop:3.0,flow:'14.9',dn:'DN40',lph:993},
+      {m:'AMWS065',cap:63,pw:21.0,cop:3.0,flow:'18',dn:'DN40',lph:1202},
+      {m:'AMWS085',cap:84,pw:28.0,cop:3.0,flow:'24',dn:'DN50',lph:1604},
+      {m:'AMWS100',cap:105,pw:35.0,cop:3.0,flow:'30',dn:'DN80',lph:2005},
+      {m:'AMWS120',cap:120,pw:40.0,cop:3.0,flow:'35',dn:'DN80',lph:2291},
+      {m:'AMWS145',cap:146,pw:48.67,cop:3.0,flow:'42',dn:'DN80',lph:2787},
+      {m:'AMWS190',cap:190,pw:63.33,cop:3.0,flow:'54.3',dn:'DN80',lph:3628}
     ]
   }
 };
@@ -1752,15 +2024,6 @@ function genInd(){
     ];
   }
   const base=q1+qloss, P=base*SF;
-  const capRows = mode==='batch' ? [
-      {k:`Delivered capacity at batch start (tank ${Ti}°C, ${cfg.srcName} ${Ts}°C)`,v:'×'+capStart.toFixed(2)+' of rated'},
-      {k:'Delivered capacity — average over heat-up (used for selection)',v:'×'+capbar.toFixed(2)+' of rated',t:true},
-      {k:`Delivered capacity at target (tank ${To}°C)`,v:'×'+capEnd.toFixed(2)+' of rated'},
-      {k:'Estimated COP factor at these conditions',v:'×'+copF.toFixed(2)+' of rated'},
-    ] : [
-      {k:`Delivered capacity at operating point (${To}°C out, ${cfg.srcName} ${Ts}°C)`,v:'×'+capbar.toFixed(2)+' of rated',t:true},
-      {k:'Estimated COP factor at these conditions',v:'×'+copF.toFixed(2)+' of rated'},
-    ];
   const capOf=md=>md.cap*capbar;
   const eff=efficientSel(P,capOf), eco=economicalSel(P,capOf);
 
@@ -1783,9 +2046,8 @@ function genInd(){
   }else{
     tbody.innerHTML=`<tr><td colspan="6" style="padding:20px;color:var(--ink3);text-align:center;">No feasible combination found within ${MAX_UNITS} units.</td></tr>`;
   }
-  document.getElementById('indCapNote').textContent=`${cfg.series} model capacities corrected to ${cfg.srcName} ${Ts}°C and your tank temperatures — see Machine Capacity Correction below. Calibrated to the catalogue rating: ${cfg.rated}.`;
+  document.getElementById('indCapNote').textContent=`${cfg.series} model capacities corrected to ${cfg.srcName} ${Ts}°C and your tank temperatures, calibrated to the catalogue rating: ${cfg.rated}.`;
   document.getElementById('indDetail').innerHTML=drows(rows);
-  document.getElementById('indCapDetail').innerHTML=drows(capRows);
 
   document.getElementById('indStrip').innerHTML=`
     <div class="stat"><div class="sl">Heating load</div><div class="sv">${P.toFixed(1)}<span class="su">kW</span></div></div>
@@ -1801,7 +2063,7 @@ function genInd(){
   ).join('')||'<tr><td colspan="7" style="text-align:center;color:var(--ink3);">—</td></tr>';
 
   const proj=document.getElementById('indProject').value.trim()||'this project';
-  let j=`For <b>${proj}</b> (${modeDesc.toLowerCase()}), the process requires <b>${kw(q1)}</b>${mode==='batch'?` plus <b>${kw(qloss)}</b> of standing loss from the insulated tank`:''}. With a design margin of ×${SF.toFixed(2)}, the required heating duty is <b>${kw(P)}</b> at ${To}°C outlet. Unit capacities were corrected for a ${cfg.srcName} temperature of <b>${Ts}°C</b> and the ${mode==='batch'?`tank temperature rising from ${Ti}°C to ${To}°C (average capacity factor ×${capbar.toFixed(2)}, weakest ×${capEnd.toFixed(2)} near the target)`:`${To}°C operating temperature (capacity factor ×${capbar.toFixed(2)})`}, calibrated to the catalogue rating point (${cfg.rated}).`;
+  let j=`For <b>${proj}</b> (${modeDesc.toLowerCase()}), the process requires <b>${kw(q1)}</b>${mode==='batch'?` plus <b>${kw(qloss)}</b> of standing loss from the insulated tank`:''}. With a design margin of ×${SF.toFixed(2)}, the required heating duty is <b>${kw(P)}</b> at ${To}°C outlet. Unit capacities were corrected for a ${cfg.srcName} temperature of <b>${Ts}°C</b> and the ${mode==='batch'?`tank temperature rising from ${Ti}°C to ${To}°C`:`${To}°C operating temperature`}, calibrated to the catalogue rating point (${cfg.rated}).`;
   if(eff)j+=` The efficient option (${cfgLabel(eff)}) minimises unit count while meeting the calculated duty.`;
   if(eco)j+=` The economical option (${cfgLabel(eco)}) targets a near-exact match within ±10 kW.`;
   j+=` <i>All selections should be verified by an Aguaman engineer prior to procurement.</i>`;
@@ -1812,12 +2074,14 @@ function genInd(){
     <div class="features-type-label">${feat.label}</div>
     <div class="features-grid">${feat.items.map(f=>`<div class="feature-item"><span class="feature-bullet"></span><span>${f}</span></div>`).join('')}</div>`;
 
+  const dsData=dsBuild(eff,eco); dsRender('dsTableInd',dsData);
   window.IND_REPORT={
+    ds:dsData,
     date:new Date().toLocaleString(),
     proj:document.getElementById('indProject').value.trim()||'—',
     src, srcLabel:cfg.label+' — '+cfg.series, rated:cfg.rated, ratedOut:cfg.ratedOut, maxOut:cfg.maxOut,
     srcName:cfg.srcName, Ts, capbar, capStart, capEnd, copF,
-    mode, modeDesc, tankL, t, F, SF, Ti, To, P, rows, capRows, eff, eco,
+    mode, modeDesc, tankL, t, F, SF, Ti, To, P, rows, eff, eco,
     models:Object.values(chosen).map(md=>[md.m, (md.cap*capbar).toFixed(1)+' kW ('+md.cap+')', String(md.pw), (md.cop*copF).toFixed(2), String(Math.round(lphOf(md)*capbar)), md.flow, md.dn]),
     just:j.replace(/<[^>]*>/g,''),
     features:feat
@@ -1952,8 +2216,10 @@ async function roiDownloadPDF(){
     y=14;
     const logo=window.ASSETS.logo && window.ASSETS.logo.length>100 ? 'data:image/png;base64,'+window.ASSETS.logo : null;
     if(logo){ try{ doc.addImage(logo,'PNG',MARGIN,y-2,16,16,undefined,'FAST'); }catch(e){} }
-    doc.setFont(TITLE,'bold'); doc.setFontSize(16); doc.setTextColor(...TEAL);
-    doc.text('Thermal Energy Investment Analysis',MARGIN+21,y+5);
+    doc.setFont(SANS,'normal'); doc.setFontSize(8);
+    const dateW=doc.getTextWidth(R.date);
+    doc.setFont(TITLE,'bold'); doc.setTextColor(...TEAL);
+    pdfFitTitle(doc,'Thermal Energy Investment Analysis',MARGIN+21,y+5,(W-MARGIN-dateW-5)-(MARGIN+21),16);
     doc.setFont(SANS,'normal'); doc.setFontSize(8); doc.setTextColor(...GRAY);
     doc.text('Electric heater vs heat pump — savings & payback',MARGIN+21,y+10.5);
     doc.text(R.date,W-MARGIN,y+2,{align:'right'});
@@ -2019,7 +2285,16 @@ function ensureFonts(doc){
   if(A.mp&&A.mp.length>100){ doc.addFileToVFS('Manrope-Bold.ttf',A.mp); doc.addFont('Manrope-Bold.ttf','Manrope','bold'); }
   return true;
 }
-const pdfSafe=s=>String(s).replace(/~/g,'-');
+/* Draw a report title, shrinking it so it never runs into the right-hand
+   date / project block. Returns the size actually used. */
+function pdfFitTitle(doc,text,x,y,maxW,size){
+  let s=size;
+  doc.setFontSize(s);
+  while(s>12 && doc.getTextWidth(text)>maxW){ s-=0.5; doc.setFontSize(s); }
+  doc.text(text,x,y);
+  return s;
+}
+const pdfSafe=s=>String(s).replace(/~/g,'-').replace(/≤\s*/g,'max ').replace(/≥\s*/g,'min ').replace(/Δ/g,'d').replace(/×/g,'x');
 
 async function selDownloadPDF(){
   const R=window.SEL_REPORT;
@@ -2074,8 +2349,10 @@ async function selDownloadPDF(){
     y=14;
     const logo=window.ASSETS.logo && window.ASSETS.logo.length>100 ? 'data:image/png;base64,'+window.ASSETS.logo : null;
     if(logo){ try{ doc.addImage(logo,'PNG',MARGIN,y-2,16,16,undefined,'FAST'); }catch(e){} }
-    doc.setFont(SERIF,'bold'); doc.setFontSize(17); doc.setTextColor(...TEAL);
-    doc.text('Pool Heat Pump Selection Report',MARGIN+21,y+5);
+    doc.setFont(SANS,'normal'); doc.setFontSize(8);
+    const dateW=doc.getTextWidth(R.date);
+    doc.setFont(SERIF,'bold'); doc.setTextColor(...TEAL);
+    pdfFitTitle(doc,'Pool Heat Pump Selection Report',MARGIN+21,y+5,(W-MARGIN-dateW-5)-(MARGIN+21),17);
     doc.setFont(SANS,'normal'); doc.setFontSize(8); doc.setTextColor(...GRAY);
     doc.text(R.ct==='inverter'?'Falcon Inverter Series · Air-source':'Wolf & Oryx Series · Air-source',MARGIN+21,y+10.5);
     doc.text(R.date,W-MARGIN,y+2,{align:'right'});
@@ -2213,6 +2490,7 @@ async function selDownloadPDF(){
       y+=2;
       para('* Capacity corrected to the design ambient temperatures above.',7.8);
     }
+    if(R.ds){ y=dsPDFSection(doc,R.ds,{y,MARGIN,MAXW,SANS,TEAL,INK,GRAY}); }
 
     // ---- 7. Justification ----
     heading('Engineering Justification');
@@ -2312,8 +2590,10 @@ async function domDownloadPDF(){
     y=14;
     const logo=window.ASSETS.logo && window.ASSETS.logo.length>100 ? 'data:image/png;base64,'+window.ASSETS.logo : null;
     if(logo){ try{ doc.addImage(logo,'PNG',MARGIN,y-2,16,16,undefined,'FAST'); }catch(e){} }
-    doc.setFont(SERIF,'bold'); doc.setFontSize(17); doc.setTextColor(...TEAL);
-    doc.text('Domestic Water Chiller Selection Report',MARGIN+21,y+5);
+    doc.setFont(SANS,'normal'); doc.setFontSize(8);
+    const dateW=doc.getTextWidth(R.date);
+    doc.setFont(SERIF,'bold'); doc.setTextColor(...TEAL);
+    pdfFitTitle(doc,'Domestic Water Chiller Selection Report',MARGIN+21,y+5,(W-MARGIN-dateW-5)-(MARGIN+21),17);
     doc.setFont(SANS,'normal'); doc.setFontSize(8); doc.setTextColor(...GRAY);
     doc.text(R.ct==='inverter'?'Falcon Inverter Series · Air-source':'Wolf & Oryx Series · Air-source',MARGIN+21,y+10.5);
     doc.text(R.date,W-MARGIN,y+2,{align:'right'});
@@ -2441,6 +2721,7 @@ async function domDownloadPDF(){
       y+=2;
       para('* Capacity corrected to the design ambient temperature above.',7.8);
     }
+    if(R.ds){ y=dsPDFSection(doc,R.ds,{y,MARGIN,MAXW,SANS,TEAL,INK,GRAY}); }
 
     // 7. Justification
     heading('Engineering Justification');
@@ -2538,8 +2819,10 @@ async function indDownloadPDF(){
     y=14;
     const logo=window.ASSETS.logo && window.ASSETS.logo.length>100 ? 'data:image/png;base64,'+window.ASSETS.logo : null;
     if(logo){ try{ doc.addImage(logo,'PNG',MARGIN,y-2,16,16,undefined,'FAST'); }catch(e){} }
-    doc.setFont(hasFonts?'Manrope':'helvetica','bold'); doc.setFontSize(17); doc.setTextColor(...TEAL);
-    doc.text('Industrial High-Temperature Selection Report',MARGIN+21,y+5);
+    doc.setFont(SANS,'normal'); doc.setFontSize(8);
+    const dateW=doc.getTextWidth(R.date);
+    doc.setFont(hasFonts?'Manrope':'helvetica','bold'); doc.setTextColor(...TEAL);
+    pdfFitTitle(doc,'Industrial High-Temperature Selection Report',MARGIN+21,y+5,(W-MARGIN-dateW-5)-(MARGIN+21),17);
     doc.setFont(SANS,'normal'); doc.setFontSize(8); doc.setTextColor(...GRAY);
     doc.text(R.src==='air'?'APH Series · Air-source · up to 80 °C':'AMWS Series · Water-source · up to 80 °C',MARGIN+21,y+10.5);
     doc.text(R.date,W-MARGIN,y+2,{align:'right'});
@@ -2566,7 +2849,7 @@ async function indDownloadPDF(){
     inputRows.push([R.src==='air'?'Design air temperature':'Source water temperature', R.Ts+' °C']);
     inputRows.push(['Temperatures', `Inlet ${R.Ti} °C  ·  Target outlet ${R.To} °C`]);
     inputRows.push(['Design margin', '×'+R.SF.toFixed(2)]);
-    inputRows.push(['Catalogue rating', R.rated+`  ·  Rated outlet ${R.ratedOut} °C, max ${R.maxOut} °C`]);
+    inputRows.push(['Catalogue rating point', R.rated+`  ·  outlet selectable up to ${R.maxOut} °C`]);
     kvRows(inputRows);
 
     // 2. Recommended
@@ -2617,7 +2900,7 @@ async function indDownloadPDF(){
         R.eco.total>=R.P?'Near-exact match (±10 kW).':'Slightly undersized within tolerance.');
     }
     y+=2;
-    para(`Capacities corrected to ${R.srcName} ${R.Ts} °C and the entered tank temperatures (average factor ×${R.capbar.toFixed(2)}), calibrated to the catalogue rating point: ${R.rated}.`,7.8);
+    para(`Capacities corrected to ${R.srcName} ${R.Ts} °C and the entered tank temperatures, calibrated to the catalogue rating point: ${R.rated}.`,7.8);
 
     // 4. Calculation detail
     heading('Load Calculation (water side only)');
@@ -2632,22 +2915,6 @@ async function indDownloadPDF(){
       y+=5.6;
     });
     y+=4;
-
-    // 4b. Machine capacity correction
-    heading('Machine Capacity Correction - Source & Tank Temperature');
-    pageBreak(R.capRows.length*5.6+6);
-    doc.setFontSize(8.4);
-    R.capRows.forEach(r=>{
-      doc.setFont(SANS,r.t?'bold':'normal'); doc.setTextColor(...(r.t?INK:GRAY));
-      doc.text(r.k,MARGIN,y);
-      doc.setFont(SANS,'bold'); doc.setTextColor(...(r.t?TEAL:INK));
-      doc.text(r.v,MARGIN+MAXW,y,{align:'right'});
-      doc.setDrawColor(228,233,236); doc.setLineWidth(0.2); doc.line(MARGIN,y+1.6,MARGIN+MAXW,y+1.6);
-      y+=5.6;
-    });
-    y+=2;
-    para('The heat load depends only on the water (volume, temperature rise, time). The source temperature changes what each machine delivers; the selection matches delivered capacity against the design load.',7.8);
-    y+=2;
 
     // 5. Design loads
     heading('Design Loads');
@@ -2687,6 +2954,7 @@ async function indDownloadPDF(){
       y+=2;
       para('* Corrected to the entered source and tank temperatures; rated value in brackets. COP and hot water production estimated at the same conditions.',7.8);
     }
+    if(R.ds){ y=dsPDFSection(doc,R.ds,{y,MARGIN,MAXW,SANS,TEAL,INK,GRAY}); }
 
     // 7. Justification
     heading('Engineering Justification');
