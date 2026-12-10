@@ -84,7 +84,7 @@ body{
 /* ================= HEADER ================= */
 .app-header{
   position:sticky;top:calc(12px + env(safe-area-inset-top));z-index:50;
-  display:flex;align-items:center;gap:12px;
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;row-gap:10px;
   background:var(--glass2);backdrop-filter:blur(22px) saturate(170%);-webkit-backdrop-filter:blur(22px) saturate(170%);
   border:1px solid var(--stroke);border-radius:20px;
   padding:12px 16px;box-shadow:var(--shadow);margin-bottom:20px;
@@ -104,6 +104,24 @@ body{
 }
 .theme-toggle:active{transform:scale(.9)}
 .theme-toggle svg{width:19px;height:19px}
+.text-size{
+  margin-left:auto;display:flex;align-items:center;gap:2px;flex-shrink:0;
+  border:1px solid var(--stroke);border-radius:14px;overflow:hidden;
+  background:var(--glass);backdrop-filter:blur(10px);
+}
+.text-size + .theme-toggle{margin-left:8px}
+.text-size button{
+  width:30px;height:36px;border:0;background:transparent;cursor:pointer;
+  color:var(--ink2);font-family:'Space Grotesk',sans-serif;font-weight:700;
+  display:flex;align-items:center;justify-content:center;line-height:1;
+  transition:background .2s, transform .15s;
+}
+.text-size button:active{transform:scale(.88)}
+.text-size button:disabled{opacity:.3;cursor:default}
+.text-size button#tsDown{font-size:12px}
+.text-size button#tsUp{font-size:16px}
+.text-size .ts-div{width:1px;align-self:stretch;background:var(--stroke)}
+@media (max-width:360px){ .text-size button{width:28px} }
 
 /* ================= PANELS ================= */
 .panel{display:none;animation:panelIn .35s ease}
@@ -281,6 +299,11 @@ select option{background:var(--bg2);color:var(--ink)}
     <div>
       <div class="brand-name">Aguaman</div>
       <div class="brand-sub">SelectPro</div>
+    </div>
+    <div class="text-size" role="group" aria-label="Text size">
+      <button id="tsDown" type="button" aria-label="Smaller text">A</button>
+      <span class="ts-div"></span>
+      <button id="tsUp" type="button" aria-label="Larger text">A</button>
     </div>
     <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
       <svg id="iconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4 6.2 17.8M17.8 6.2l1.6-1.6"/></svg>
@@ -475,7 +498,7 @@ select option{background:var(--bg2);color:var(--ink)}
     <div id="domHeatInputs" style="display:none;">
       <div class="form-duo">
         <div class="card">
-          <div class="card-label">Project &amp; Fixtures</div>
+          <div class="card-label">Project &amp; Demand</div>
           <div class="field">
             <label>Project name (optional)</label>
             <input id="dhProject" type="text" placeholder="e.g. Villa Jumeirah"/>
@@ -490,32 +513,91 @@ select option{background:var(--bg2);color:var(--ink)}
             </select>
           </div>
           <div class="field">
-            <label>Number of bathrooms</label>
-            <input id="dhBath" type="number" step="1" min="1" placeholder="e.g. 4"/>
-            <span class="hint">Each counted as one shower (30 gph) plus one basin (2 gph), ASHRAE apartment column.</span>
+            <label>Building type</label>
+            <select id="dhBldg" onchange="setDhBldg()">
+              <option value="villa">Villa</option>
+              <option value="labour">Labour accommodation</option>
+              <option value="other">Other building</option>
+            </select>
+            <span class="hint" id="dhBldgHint">Dubai Municipality Circular 183 of 2011 — average daily consumption of hot water.</span>
           </div>
-          <div class="field">
-            <label>Number of bathtubs</label>
-            <input id="dhTub" type="number" step="1" min="0" value="0"/>
-            <span class="hint">20 gph each, added on top of the showers.</span>
+
+          <div id="dhVillaFields">
+            <div class="field">
+              <label>Full bathrooms</label>
+              <input id="dhBath" type="number" step="1" min="0" placeholder="e.g. 4"/>
+              <span class="hint">50 L/day each — bathrooms with a shower or bath.</span>
+            </div>
+            <div class="field">
+              <label>Bathrooms without shower</label>
+              <input id="dhBathNs" type="number" step="1" min="0" value="0"/>
+              <span class="hint">30 L/day each — WC and basin only.</span>
+            </div>
+            <div class="field">
+              <label>Kitchen</label>
+              <select id="dhKitchen">
+                <option value="1">Yes — 80 L/day</option>
+                <option value="0">No</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Bathtubs (optional)</label>
+              <input id="dhTub" type="number" step="1" min="0" value="0"/>
+              <span class="hint">Aguaman allowance of <span id="dhTubAllow">75</span> L/day each, added on top of the Circular figures.</span>
+            </div>
           </div>
-          <div class="field">
-            <label>Number of occupants (optional)</label>
-            <input id="dhOcc" type="number" step="1" min="0" placeholder="estimated at 2 per bathroom"/>
-            <span class="hint">Used for the daily demand and energy figures only.</span>
+
+          <div id="dhLabourFields" style="display:none;">
+            <div class="field">
+              <label>Number of workers</label>
+              <input id="dhWorkers" type="number" step="1" min="1" placeholder="e.g. 100"/>
+              <span class="hint">20 L/day each.</span>
+            </div>
+            <div class="field">
+              <label>Central kitchen</label>
+              <select id="dhCentKit">
+                <option value="1">Yes — 1000 L/day</option>
+                <option value="0">No</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Ablution facility</label>
+              <select id="dhAblution">
+                <option value="1">Yes — 600 L/day</option>
+                <option value="0">No</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="dhOtherFields" style="display:none;">
+            <div class="field">
+              <label>Number of bathrooms</label>
+              <input id="dhBathO" type="number" step="1" min="1" placeholder="e.g. 4"/>
+              <span class="hint">Each counted as one shower (30 gph) plus one basin (2 gph), ASHRAE apartment column.</span>
+            </div>
+            <div class="field">
+              <label>Number of bathtubs</label>
+              <input id="dhTubO" type="number" step="1" min="0" value="0"/>
+              <span class="hint">20 gph each, added on top of the showers.</span>
+            </div>
+            <div class="field">
+              <label>Number of occupants (optional)</label>
+              <input id="dhOcc" type="number" step="1" min="0" placeholder="estimated at 2 per bathroom"/>
+              <span class="hint">Used for the daily demand and energy figures only.</span>
+            </div>
           </div>
         </div>
         <div class="card">
           <div class="card-label">Water Temperatures</div>
           <div class="field">
             <label>Hot water set point (°C)</label>
-            <input id="dhSet" type="number" step="1" min="35" max="70" value="55"/>
-            <span class="hint">Models whose maximum outlet is below this are excluded from selection.</span>
+            <input id="dhSet" type="number" step="1" min="35" max="70" value="60"/>
+            <span class="hint" id="dhSetHint">Dubai Municipality requires 60 °C storage for Legionella control. Models whose maximum outlet is below the set point are excluded.</span>
           </div>
           <div class="field">
             <label>Cold water inlet (°C)</label>
-            <input id="dhCold" type="number" step="1" min="5" max="45" value="25"/>
-            <span class="hint">Drives the temperature correction from ASHRAE's 60 °C reference and the recovery rate.</span>
+            <input id="dhCold" type="number" step="1" min="5" max="45" value="20"/>
+            <span class="hint" id="dhColdHint">20 °C is the Dubai Municipality design supply water temperature. Drives the volume correction and the recovery rate.</span>
           </div>
         </div>
       </div>
@@ -669,9 +751,9 @@ select option{background:var(--bg2);color:var(--ink)}
     </div>
   </section>
 
-  <!-- ============ TAB 3 : INDUSTRIAL HIGH-TEMPERATURE ============ -->
+  <!-- ============ TAB 3 : COMMERCIAL HIGH-TEMPERATURE ============ -->
   <section class="panel" id="panel-industrial">
-    <h1 class="panel-title">Industrial High-Temp Selector</h1>
+    <h1 class="panel-title">Commercial High-Temp Selector</h1>
     <p class="panel-note">Process hot water up to 80°C · APH Series (Air-source) · AMWS Series (Water-source) · R134a</p>
 
     <div class="form-duo">
@@ -876,7 +958,7 @@ select option{background:var(--bg2);color:var(--ink)}
   </button>
   <button class="tab-item" data-tab="industrial" onclick="showTab('industrial')">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 21h20M4 21V8l6 4V8l6 4V4h4v17"/></svg>
-    Industrial
+    Commercial
   </button>
   <button class="tab-item" data-tab="roi" onclick="showTab('roi')">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>
@@ -912,6 +994,35 @@ document.getElementById('themeToggle').addEventListener('click',()=>{
 mq.addEventListener?.('change',e=>{
   if(!store.get('aguaman-sp-theme')){theme=e.matches?'dark':'light';applyTheme(theme);}
 });
+
+/* ================= TEXT SIZE =================
+   Installed to an iPhone home screen the app runs standalone, where iOS
+   disables pinch zoom. This gives the same result and reflows the layout
+   instead of forcing the reader to pan sideways.                        */
+const TS_STEPS=[0.9,1,1.1,1.25,1.4];
+let tsIdx = Math.max(0, TS_STEPS.indexOf(parseFloat(store.get('aguaman-sp-textsize'))||1));
+function applyTextSize(){
+  const z=TS_STEPS[tsIdx];
+  /* zoom the content wrapper only — .blobs, .tabbar and .toast are fixed
+     siblings of .app, and position:fixed ignores an ancestor's zoom, so
+     scaling html instead would push them past the viewport edge.        */
+  const app=document.querySelector('.app');
+  if(app) app.style.zoom = z===1 ? '' : z;
+  const d=document.getElementById('tsDown'), u=document.getElementById('tsUp');
+  if(d) d.disabled = tsIdx===0;
+  if(u) u.disabled = tsIdx===TS_STEPS.length-1;
+}
+function stepTextSize(n){
+  const next=Math.min(TS_STEPS.length-1, Math.max(0, tsIdx+n));
+  if(next===tsIdx) return;
+  tsIdx=next;
+  store.set('aguaman-sp-textsize', String(TS_STEPS[tsIdx]));
+  applyTextSize();
+  toast(TS_STEPS[tsIdx]===1 ? 'Text size: normal' : `Text size: ${Math.round(TS_STEPS[tsIdx]*100)}%`);
+}
+document.getElementById('tsDown').addEventListener('click',()=>stepTextSize(-1));
+document.getElementById('tsUp').addEventListener('click',()=>stepTextSize(1));
+applyTextSize();
 
 /* ================= PWA ================= */
 if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')){
@@ -1677,7 +1788,7 @@ function genDom(){
 }
 
 /* ================================================================
-   TAB 3 — INDUSTRIAL HIGH-TEMPERATURE (APH air / AMWS water source)
+   TAB 3 - COMMERCIAL HIGH-TEMPERATURE (APH air / AMWS water source)
    Single catalogue rating point per model — applied as rated.
 ================================================================= */
 const HT={
@@ -2645,7 +2756,7 @@ async function indDownloadPDF(){
     doc.setFont(SANS,'normal'); doc.setFontSize(8);
     const dateW=doc.getTextWidth(R.date);
     doc.setFont(hasFonts?'Manrope':'helvetica','bold'); doc.setTextColor(...TEAL);
-    pdfFitTitle(doc,'Industrial High-Temperature Selection Report',MARGIN+21,y+5,(W-MARGIN-dateW-5)-(MARGIN+21),17);
+    pdfFitTitle(doc,'Commercial High-Temperature Selection Report',MARGIN+21,y+5,(W-MARGIN-dateW-5)-(MARGIN+21),17);
     doc.setFont(SANS,'normal'); doc.setFontSize(8); doc.setTextColor(...GRAY);
     doc.text(R.src==='air'?'APH Series · Air-source · up to 80 °C':'AMWS Series · Water-source · up to 80 °C',MARGIN+21,y+10.5);
     doc.text(R.date,W-MARGIN,y+2,{align:'right'});
@@ -2813,7 +2924,7 @@ async function indDownloadPDF(){
       doc.text(`Page ${p} of ${pages}`,W-MARGIN,291,{align:'right'});
     }
 
-    const projFile=(document.getElementById('indProject').value.trim()||'Industrial-Project').replace(/\s+/g,'-');
+    const projFile=(document.getElementById('indProject').value.trim()||'Commercial-Project').replace(/\s+/g,'-');
     doc.save(`Aguaman-SelectPro-${projFile}-HighTemp-Selection.pdf`);
     toast('PDF downloaded.');
   }catch(err){
@@ -2827,12 +2938,11 @@ async function indDownloadPDF(){
 <script>
 /* ================================================================
    DOMESTIC — HOT WATER (HEATING DUTY)
-   Sizing follows ASHRAE service water heating practice, apartment column:
-     fixture demand (gph at 140°F/60°C) -> demand factor 0.30 -> probable
-     demand; storage = probable x 1.25 storage factor; gross tank = usable
-     storage / 0.70. Volumes are then corrected from the 60 °C reference to
-     the project set point against the cold inlet temperature.
-   Bathroom = 1 shower (30 gph) + 1 basin (2 gph).
+   Villas and labour accommodation follow Dubai Municipality Circular 183
+   of 2011 (see the DM constants below). All other buildings keep the
+   ASHRAE service water heating method, which that Circular names for them.
+   Volumes are corrected from the 60 °C reference to the project set point
+   against the cold inlet temperature.
 ================================================================= */
 const ASH_GPH={shower:30,basin:2,bathtub:20,kitchen:10,dishwasher:15,laundry:20};
 const ASH_DEMAND_FACTOR=0.30, ASH_STORAGE_FACTOR=1.25, ASH_USABLE=0.70;
@@ -2874,12 +2984,13 @@ function setDomDuty(d){
   document.getElementById('domBtnHeat').classList.toggle('on',d==='heating');
   document.getElementById('domCoolInputs').style.display = d==='cooling'?'':'none';
   document.getElementById('domHeatInputs').style.display = d==='heating'?'':'none';
+  if(d==='heating') setDhBldg();
   document.getElementById('domReportArea').style.display='none';
   document.getElementById('domHeatReport').style.display='none';
   document.getElementById('domHeatDownload').style.display='none';
   document.getElementById('domDownloadBtn').style.display='none';
   document.getElementById('domPanelNote').textContent = d==='heating'
-    ? 'Domestic hot water · All-in-one (AIHP) · Floor mounted (FMHP) · Wall mounted (WMHP) · Sized to ASHRAE service water heating practice'
+    ? 'Domestic hot water · All-in-one (AIHP) · Floor mounted (FMHP) · Wall mounted (WMHP) · Sized to Dubai Municipality Circular 183 of 2011'
     : 'Water tank cooling for villas & buildings · Wolf & Oryx (On-Off) · Falcon (Inverter) · Air-source';
 }
 
@@ -2887,47 +2998,141 @@ function genDomRouter(){
   if(document.getElementById('domDuty').value==='heating') genDomHeat(); else genDom();
 }
 
+/* ---------------------------------------------------------------
+   Dubai Municipality Circular No. 183 of 2011, Technical Specifications
+   of Solar Heater System Used Within the Emirate of Dubai, clause 3
+   "Design factors" — average daily consumption of hot water.
+     Villas     : 50 L full bathroom, 30 L bathroom without shower,
+                  80 L kitchen
+     Labor camp : 20 L each labor, 1000 L central kitchen, 600 L ablution
+     Other      : per ASHRAE HVAC Applications, as the Circular directs
+   Storage      : minimum 75% of the total daily consumption
+   Storage temp : 60 °C   Design supply water temp : 20 °C
+---------------------------------------------------------------- */
+const DM_FULL_BATH=50, DM_HALF_BATH=30, DM_KITCHEN=80;
+const DM_LABOR=20, DM_CENT_KIT=1000, DM_ABLUTION=600;
+const DM_STORE_FRAC=0.75;            // Circular 183 minimum storage
+const DM_MARGIN=1.10;                // Aguaman design margin on that minimum
+const DM_STORE_C=60, DM_FEED_C=20;   // Circular 183 design temperatures
+const DM_TUB=75;                     // Aguaman allowance per bathtub, L/day at 60 °C
+const DM_RECHARGE_H=8;               // Aguaman assumption: replace the day's draw in 8 h
+
+function setDhBldg(){
+  const b=(document.getElementById('dhBldg')||{}).value||'villa';
+  const show=(id,on)=>{const e=document.getElementById(id); if(e) e.style.display=on?'':'none';};
+  show('dhVillaFields',  b==='villa');
+  show('dhLabourFields', b==='labour');
+  show('dhOtherFields',  b==='other');
+  const hint=document.getElementById('dhBldgHint');
+  if(hint) hint.textContent = b==='other'
+    ? 'Dubai Municipality Circular 183 refers buildings other than villas and labour accommodation to ASHRAE HVAC Applications.'
+    : 'Dubai Municipality Circular 183 of 2011 — average daily consumption of hot water.';
+  const area=document.getElementById('domHeatReport');
+  if(area) area.style.display='none';
+  const dl=document.getElementById('domHeatDownload');
+  if(dl) dl.style.display='none';
+}
+
 function genDomHeat(){
   const famKey=document.getElementById('dhType').value;
-  const nBath=parseFloat(document.getElementById('dhBath').value)||0;
-  let nOcc=parseFloat(document.getElementById('dhOcc').value)||0;
-  const nTub=parseFloat(document.getElementById('dhTub').value)||0;
+  const bldg=(document.getElementById('dhBldg')||{}).value||'villa';
   const Tset=parseFloat(document.getElementById('dhSet').value);
   const Tcold=parseFloat(document.getElementById('dhCold').value);
   const proj=document.getElementById('dhProject').value.trim();
+  const num=id=>{const e=document.getElementById(id); return e?(parseFloat(e.value)||0):0;};
+  const flag=id=>{const e=document.getElementById(id); return e? e.value==='1' : false;};
 
   if(!famKey){ toast('Select a heat pump type.'); return; }
-  if(!(nBath>0)){ toast('Enter the number of bathrooms.'); return; }
   if([Tset,Tcold].some(isNaN)){ toast('Fill the set point and cold inlet temperatures.'); return; }
   if(Tset<=Tcold){ toast('Set point must be above the cold inlet temperature.'); return; }
   if(Tset>70){ toast('Maximum hot water outlet in this range is 70 °C.'); return; }
-  const occEstimated = !(nOcc>0);
-  if(occEstimated) nOcc = nBath*2;
 
-  /* ---- ASHRAE fixture demand, at the 60 °C reference ---- */
-  const fixtures=[
-    {n:nBath, name:'Shower',     gph:ASH_GPH.shower},
-    {n:nBath, name:'Basin (private lavatory)', gph:ASH_GPH.basin},
-    {n:nTub,  name:'Bathtub',    gph:ASH_GPH.bathtub},
-    {n:1,     name:'Kitchen sink', gph:ASH_GPH.kitchen},
-    {n:1,     name:'Dishwasher',   gph:ASH_GPH.dishwasher},
-    {n:1,     name:'Laundry',      gph:ASH_GPH.laundry}
-  ].filter(f=>f.n>0);
-  const possibleGph=fixtures.reduce((a,f)=>a+f.n*f.gph,0);
-  const probableGph=possibleGph*ASH_DEMAND_FACTOR;
-  const storageGal=probableGph*ASH_STORAGE_FACTOR;
-
-  /* ---- correct the 60 °C volumes to the project set point ---- */
   const dT=Tset-Tcold;
-  const tFactor=(ASH_REF_C-Tcold)/dT;
-  const probableL = probableGph*GAL_L*tFactor;          // required recovery, L/h at set point
-  const usableL   = storageGal*GAL_L*tFactor;           // usable storage at set point
-  const grossL    = usableL/ASH_USABLE;                 // nominal tank required
+  const tFactor=(DM_STORE_C-Tcold)/dT;
+  const fmt=(v,d=1)=>Number(v).toFixed(d);
 
-  /* ---- daily demand & energy ---- */
-  const dayGal = nOcc*ASH_DAY_PER_PERSON_GAL;
-  const dayL   = dayGal*GAL_L*tFactor;
-  const dayKwh = RHO*CP*(dayL/1000)*dT/3600;
+  /* ---- demand, expressed at the 60 °C reference ---- */
+  let demandRows=[], dayL60=0, grossL60=0, usableL60=0, reqRec60=0;
+  let basis='', basisShort='', methodNote='', nBath=0, nOcc=0, occEstimated=false, nTub=0;
+  let possibleGph=0, probableGph=0, storageGal=0, fixtures=[];
+
+  if(bldg==='villa'){
+    const nFull=num('dhBath'), nHalf=num('dhBathNs'), kit=flag('dhKitchen');
+    nTub=num('dhTub');
+    if(!(nFull+nHalf>0)){ toast('Enter the number of bathrooms.'); return; }
+    const items=[
+      {n:nFull, name:'Full bathroom',           l:DM_FULL_BATH},
+      {n:nHalf, name:'Bathroom without shower', l:DM_HALF_BATH},
+      {n:kit?1:0, name:'Kitchen',               l:DM_KITCHEN},
+      {n:nTub,  name:'Bathtub (Aguaman allowance)', l:DM_TUB}
+    ].filter(f=>f.n>0);
+    dayL60=items.reduce((a,f)=>a+f.n*f.l,0);
+    demandRows=[
+      ...items.map(f=>({k:`${f.name} × ${f.n}`,v:`${f.n*f.l} L/day`})),
+      {k:'Total daily consumption',v:`${fmt(dayL60,0)} L/day at ${DM_STORE_C} °C`,t:true}
+    ];
+    nBath=nFull+nHalf;
+    basis=`Dubai Municipality Circular 183 of 2011 — Villas`;
+    basisShort='DM Circular 183 — Villas';
+  } else if(bldg==='labour'){
+    const nW=num('dhWorkers'), ck=flag('dhCentKit'), ab=flag('dhAblution');
+    if(!(nW>0)){ toast('Enter the number of workers.'); return; }
+    const items=[
+      {n:nW, name:'Labor',          l:DM_LABOR},
+      {n:ck?1:0, name:'Central kitchen', l:DM_CENT_KIT},
+      {n:ab?1:0, name:'Ablution',       l:DM_ABLUTION}
+    ].filter(f=>f.n>0);
+    dayL60=items.reduce((a,f)=>a+f.n*f.l,0);
+    demandRows=[
+      ...items.map(f=>({k:`${f.name} × ${f.n}`,v:`${f.n*f.l} L/day`})),
+      {k:'Total daily consumption',v:`${fmt(dayL60,0)} L/day at ${DM_STORE_C} °C`,t:true}
+    ];
+    nOcc=nW;
+    basis=`Dubai Municipality Circular 183 of 2011 — Labor camp`;
+    basisShort='DM Circular 183 — Labor camp';
+  } else {
+    /* other buildings — the Circular refers these to ASHRAE */
+    nBath=num('dhBathO'); nTub=num('dhTubO'); nOcc=num('dhOcc');
+    if(!(nBath>0)){ toast('Enter the number of bathrooms.'); return; }
+    occEstimated = !(nOcc>0);
+    if(occEstimated) nOcc=nBath*2;
+    fixtures=[
+      {n:nBath, name:'Shower',     gph:ASH_GPH.shower},
+      {n:nBath, name:'Basin (private lavatory)', gph:ASH_GPH.basin},
+      {n:nTub,  name:'Bathtub',    gph:ASH_GPH.bathtub},
+      {n:1,     name:'Kitchen sink', gph:ASH_GPH.kitchen},
+      {n:1,     name:'Dishwasher',   gph:ASH_GPH.dishwasher},
+      {n:1,     name:'Laundry',      gph:ASH_GPH.laundry}
+    ].filter(f=>f.n>0);
+    possibleGph=fixtures.reduce((a,f)=>a+f.n*f.gph,0);
+    probableGph=possibleGph*ASH_DEMAND_FACTOR;
+    storageGal=probableGph*ASH_STORAGE_FACTOR;
+    dayL60=nOcc*ASH_DAY_PER_PERSON_GAL*GAL_L;
+    usableL60=storageGal*GAL_L;
+    grossL60=usableL60/ASH_USABLE;
+    reqRec60=probableGph*GAL_L;
+    demandRows=[
+      ...fixtures.map(f=>({k:`${f.name} × ${f.n}`,v:`${f.n*f.gph} gph`})),
+      {k:'Possible maximum demand',v:`${fmt(possibleGph)} gph`},
+      {k:`Probable demand (×${ASH_DEMAND_FACTOR} demand factor)`,v:`${fmt(probableGph)} gph`},
+      {k:`Storage (×${ASH_STORAGE_FACTOR} storage factor)`,v:`${fmt(storageGal)} gal at ${DM_STORE_C} °C`,t:true}
+    ];
+    basis='ASHRAE service water heating — apartment column';
+    basisShort='ASHRAE fixture method';
+  }
+
+  if(bldg!=='other'){
+    grossL60 = dayL60*DM_STORE_FRAC*DM_MARGIN;
+    usableL60= grossL60;
+    reqRec60 = dayL60/DM_RECHARGE_H;
+  }
+
+  /* ---- correct to the project temperatures ---- */
+  const probableL = reqRec60*tFactor;
+  const usableL   = usableL60*tFactor;
+  const grossL    = grossL60*tFactor;
+  const dayL      = dayL60*tFactor;
+  const dayKwh    = RHO*CP*(dayL/1000)*dT/3600;
 
   /* ---- candidates ---- */
   const famModels=HEAT_MODELS.filter(md=>md.s===famKey);
@@ -2940,37 +3145,35 @@ function genDomHeat(){
     return {md,rec,okT,units,tankTotal:units*md.tank,recTotal:units*rec};
   });
   const feasible=rows.filter(r=>r.units>0);
-  // Efficient: fewest units, then the tightest storage match.
-  // Economical: the least total installed heat-pump capacity (cheapest to buy
-  // and run), then fewest units — never more units for no gain.
   const kwTotal=r=>r.units*r.md.kw;
   const byUnits=[...feasible].sort((a,b)=>(a.units-b.units)||(a.tankTotal-b.tankTotal));
   const eff=byUnits[0]||null;
   const byCost=[...feasible].sort((a,b)=>(kwTotal(a)-kwTotal(b))||(a.units-b.units)||(a.tankTotal-b.tankTotal));
   const eco=eff? (byCost.find(r=>r.md.m!==eff.md.m && r.units<=eff.units)||null) : null;
-
   const cfgL=r=>r?`${r.units}×${r.md.m}`:'—';
-  const fmt=(v,d=1)=>Number(v).toFixed(d);
 
   /* ================= on-screen report ================= */
-  const demandRows=[
-    ...fixtures.map(f=>({k:`${f.name} × ${f.n}`,v:`${f.n*f.gph} gph`})),
-    {k:'Possible maximum demand',v:`${fmt(possibleGph)} gph`},
-    {k:`Probable demand (×${ASH_DEMAND_FACTOR} demand factor)`,v:`${fmt(probableGph)} gph`},
-    {k:`Storage (×${ASH_STORAGE_FACTOR} storage factor)`,v:`${fmt(storageGal)} gal at ${ASH_REF_C} °C`,t:true}
-  ];
-  const projRows=[
+  const dmTemps = (Tset===DM_STORE_C && Tcold===DM_FEED_C);
+  const projRows = bldg==='other' ? [
     {k:`Temperature correction to ${Tset} °C from ${Tcold} °C inlet`,v:`×${fmt(tFactor,3)}`},
     {k:'Required recovery rate',v:`${fmt(probableL,0)} L/h`},
     {k:'Usable storage required',v:`${fmt(usableL,0)} L`},
     {k:`Nominal tank required (÷${ASH_USABLE} usable)`,v:`${fmt(grossL,0)} L`,t:true},
     {k:`Daily demand (${nOcc} occupants${occEstimated?', estimated at 2 per bathroom':''})`,v:`${fmt(dayL,0)} L/day`},
     {k:'Daily energy',v:`${fmt(dayKwh)} kWh/day`}
+  ] : [
+    {k:`Minimum storage (${DM_STORE_FRAC*100}% of daily, Circular 183)`,v:`${fmt(dayL60*DM_STORE_FRAC,0)} L at ${DM_STORE_C} °C`},
+    {k:`Aguaman design margin (×${DM_MARGIN})`,v:`${fmt(grossL60,0)} L at ${DM_STORE_C} °C`},
+    {k:`Temperature correction to ${Tset} °C from ${Tcold} °C inlet`,v:`×${fmt(tFactor,3)}`},
+    {k:'Storage required',v:`${fmt(grossL,0)} L`,t:true},
+    {k:`Required recovery rate (day's draw in ${DM_RECHARGE_H} h)`,v:`${fmt(probableL,0)} L/h`},
+    {k:'Daily demand',v:`${fmt(dayL,0)} L/day`},
+    {k:'Daily energy',v:`${fmt(dayKwh)} kWh/day`}
   ];
 
   const rangeRows=rows.map(r=>{
     const status = !r.okT ? `<span style="color:#b4651a;">Max ${r.md.tmax} °C</span>`
-                 : r.units ? `${r.units} unit${r.units>1?'s':''}` : 'Over 10 units';
+                 : r.units ? `${r.units} unit${r.units>1?'s':''}` : `Over ${MAX_UNITS} units`;
     return `<tr><td><b>${r.md.m}</b></td><td>${r.md.tank} L</td><td>${fmt(r.md.kw,2)} kW</td><td>${fmt(r.rec,0)} L/h</td><td>${status}</td></tr>`;
   }).join('');
 
@@ -3001,18 +3204,20 @@ function genDomHeat(){
   </div>
   <div class="detail-grid" style="margin-bottom:16px;">
     <div class="card" style="margin-bottom:0;">
-      <div class="detail-col-label">ASHRAE Fixture Demand — at ${ASH_REF_C} °C</div>
+      <div class="detail-col-label">${bldg==='other'?`ASHRAE Fixture Demand — at ${DM_STORE_C} °C`:`Daily Hot Water Consumption — at ${DM_STORE_C} °C`}</div>
       <div>${drows(demandRows)}</div>
+      ${bldg==='other'?'':`<p class="hint" style="margin-top:10px;">${basis}, clause 3 — Design factors.</p>`}
     </div>
     <div class="card" style="margin-bottom:0;">
-      <div class="detail-col-label">Corrected to Project Conditions</div>
+      <div class="detail-col-label">${bldg==='other'?'Corrected to Project Conditions':'Storage &amp; Project Conditions'}</div>
       <div>${drows(projRows)}</div>
+      ${dmTemps?'':`<p class="hint" style="margin-top:10px;">Dubai Municipality requires ${DM_STORE_C} °C storage from a ${DM_FEED_C} °C design supply temperature.</p>`}
     </div>
   </div>
   <div class="card">
     <div class="card-label">Design Figures</div>
     <div class="summary-strip">
-      <div class="stat"><div class="sl">Tank required</div><div class="sv">${fmt(grossL,0)}<span class="su">L</span></div></div>
+      <div class="stat"><div class="sl">Storage required</div><div class="sv">${fmt(grossL,0)}<span class="su">L</span></div></div>
       <div class="stat"><div class="sl">Recovery required</div><div class="sv">${fmt(probableL,0)}<span class="su">L/h</span></div></div>
       <div class="stat"><div class="sl">Daily demand</div><div class="sv">${fmt(dayL,0)}<span class="su">L</span></div></div>
       <div class="stat"><div class="sl">Daily energy</div><div class="sv">${fmt(dayKwh)}<span class="su">kWh</span></div></div>
@@ -3040,17 +3245,28 @@ function genDomHeat(){
   const area=document.getElementById('domHeatReport');
   area.innerHTML=html; area.style.display='block';
 
-  /* datasheet for the picked models */
   const dsCfg=r=>r?{models:[{...r.md,units:r.units}]}:null;
   const ds=dsBuild(dsCfg(eff),dsCfg(eco));
   dsRender('dsTableDomHeat',ds);
 
-  const just=`For <b>${proj||'this project'}</b>, ${nBath} bathroom${nBath>1?'s':''} give a possible maximum demand of <b>${fmt(possibleGph)} gph</b> at ${ASH_REF_C} °C by the ASHRAE fixture method (shower ${ASH_GPH.shower} gph and basin ${ASH_GPH.basin} gph per bathroom${nTub>0?`, ${nTub} bathtub${nTub>1?'s':''} at ${ASH_GPH.bathtub} gph each`:''}, plus kitchen sink, dishwasher and laundry). Applying the apartment demand factor of ${ASH_DEMAND_FACTOR} gives a probable demand of <b>${fmt(probableGph)} gph</b>, and the storage factor of ${ASH_STORAGE_FACTOR} gives <b>${fmt(storageGal)} gal</b> of storage at ${ASH_REF_C} °C. Correcting from the ${ASH_REF_C} °C reference to the ${Tset} °C set point against a ${Tcold} °C cold inlet (×${fmt(tFactor,3)}) gives <b>${fmt(usableL,0)} L</b> usable, or <b>${fmt(grossL,0)} L</b> nominal at ASHRAE's ${ASH_USABLE*100}% usable allowance, with a recovery rate of <b>${fmt(probableL,0)} L/h</b>. ${eff?`The efficient option (${cfgL(eff)}) meets both with the fewest units.`:''} ${eco&&eff&&eco.md.m!==eff.md.m?`The economical option (${cfgL(eco)}) is the closest match on storage.`:''} For reference, ASHRAE's per-apartment figures for buildings of 20 units or fewer are ${ASH_T7.maxHour} L peak hour and ${ASH_T7.maxDay} L maximum day. <i>All selections should be verified by an Aguaman engineer prior to procurement.</i>`;
+  /* ---- engineer's justification ---- */
+  let just;
+  if(bldg==='other'){
+    just=`For <b>${proj||'this project'}</b>, ${nBath} bathroom${nBath>1?'s':''} give a possible maximum demand of <b>${fmt(possibleGph)} gph</b> at ${DM_STORE_C} °C by the ASHRAE fixture method, which Dubai Municipality Circular 183 of 2011 names for buildings other than villas and labour accommodation. Applying the apartment demand factor of ${ASH_DEMAND_FACTOR} gives a probable demand of <b>${fmt(probableGph)} gph</b>, and the storage factor of ${ASH_STORAGE_FACTOR} gives <b>${fmt(storageGal)} gal</b> of storage. Correcting to the ${Tset} °C set point against a ${Tcold} °C inlet (×${fmt(tFactor,3)}) gives <b>${fmt(usableL,0)} L</b> usable, or <b>${fmt(grossL,0)} L</b> nominal at the ${ASH_USABLE*100}% usable allowance, with a recovery rate of <b>${fmt(probableL,0)} L/h</b>.`;
+  } else {
+    const parts = demandRows.filter(r=>!r.t).map(r=>`${r.k.toLowerCase()} at ${r.v}`).join(', ');
+    just=`For <b>${proj||'this project'}</b>, ${basis} sets an average daily hot water consumption of <b>${fmt(dayL60,0)} L/day</b> at ${DM_STORE_C} °C — ${parts}. The Circular requires storage of at least ${DM_STORE_FRAC*100}% of the daily consumption, giving <b>${fmt(dayL60*DM_STORE_FRAC,0)} L</b>; an Aguaman design margin of ×${DM_MARGIN} takes this to <b>${fmt(grossL60,0)} L</b>. Corrected to the ${Tset} °C set point against a ${Tcold} °C inlet (×${fmt(tFactor,3)}), the project needs <b>${fmt(grossL,0)} L</b> of storage and <b>${fmt(probableL,0)} L/h</b> of recovery to replace the day's draw within ${DM_RECHARGE_H} hours, at <b>${fmt(dayKwh)} kWh/day</b>.`;
+    if(!dmTemps) just+=` Dubai Municipality's design values are ${DM_STORE_C} °C storage, for Legionella control, from a ${DM_FEED_C} °C supply.`;
+    just+=` Where a solar water heating system is fitted, Circular 183 requires it to provide 75% of the hot water demand and the supplementary heater to run only after the solar contribution is exhausted.`;
+  }
+  just += ` ${eff?`The efficient option (${cfgL(eff)}) meets both with the fewest units.`:''} ${eco&&eff&&eco.md.m!==eff.md.m?`The economical option (${cfgL(eco)}) is the lowest installed capacity at the same unit count.`:''} <i>All selections should be verified by an Aguaman engineer prior to procurement.</i>`;
   document.getElementById('dhJust').innerHTML=just;
 
   window.DOMHEAT_REPORT={
-    proj:proj||'—', famKey, famName, nBath, nOcc, occEstimated, Tset, Tcold, dT, tFactor,
-    nTub, possibleGph, probableGph, storageGal, probableL, usableL, grossL, dayL, dayKwh,
+    proj:proj||'—', famKey, famName, bldg, basis, basisShort, dmTemps,
+    nBath, nOcc, occEstimated, nTub, Tset, Tcold, dT, tFactor,
+    dayL60, grossL60, possibleGph, probableGph, storageGal,
+    probableL, usableL, grossL, dayL, dayKwh,
     fixtures, demandRows, projRows, eff, eco, rows, ds,
     just:just.replace(/<[^>]*>/g,''),
     date:new Date().toLocaleString()
@@ -3122,7 +3338,7 @@ async function domHeatDownloadPDF(){
     doc.setFont(SERIF,'bold'); doc.setTextColor(...TEAL);
     pdfFitTitle(doc,'Domestic Hot Water Selection Report',MARGIN+21,y+5,(W-MARGIN-dateW-5)-(MARGIN+21),17);
     doc.setFont(SANS,'normal'); doc.setFontSize(8); doc.setTextColor(...GRAY);
-    doc.text('All-in-one · Floor mounted · Wall mounted · ASHRAE fixture method',MARGIN+21,y+10.5);
+    doc.text(pdfSafe('All-in-one · Floor mounted · Wall mounted · '+(R.basisShort||'')),MARGIN+21,y+10.5);
     doc.text(R.date,W-MARGIN,y+2,{align:'right'});
     doc.setFont(SANS,'bold'); doc.setTextColor(...INK);
     doc.text(String(R.proj),W-MARGIN,y+7,{align:'right'});
@@ -3130,18 +3346,28 @@ async function domHeatDownloadPDF(){
     doc.setDrawColor(...TEAL); doc.setLineWidth(0.6); doc.line(MARGIN,y,MARGIN+MAXW,y);
     y+=8;
 
+    const BLDG_LABEL={villa:'Villa',labour:'Labour accommodation',other:'Other building'};
     const inputRows=[
       ['Project',R.proj],
       ['Duty','Domestic hot water'],
-      ['Heat pump type',(R.famName||'')+' ('+(R.famKey||'')+')'],
-      ['Bathrooms',String(R.nBath)],
-      ['Bathtubs',String(R.nTub||0)],
-      ['Occupants',R.nOcc+(R.occEstimated?' (estimated at 2 per bathroom)':'')],
+      ['Building type',BLDG_LABEL[R.bldg]||'Villa'],
+      ['Heat pump type',(R.famName||'')+' ('+(R.famKey||'')+')']
+    ];
+    if(R.bldg==='labour'){
+      inputRows.push(['Workers',String(R.nOcc)]);
+    }else{
+      inputRows.push(['Bathrooms',String(R.nBath)]);
+      if(R.nTub) inputRows.push(['Bathtubs',String(R.nTub)]);
+      if(R.bldg==='other') inputRows.push(['Occupants',R.nOcc+(R.occEstimated?' (estimated at 2 per bathroom)':'')]);
+    }
+    inputRows.push(
       ['Hot water set point',R.Tset+' °C'],
       ['Cold water inlet',R.Tcold+' °C'],
       ['Temperature lift',R.dT.toFixed(0)+' K'],
-      ['Sizing basis','ASHRAE service water heating, apartment column — demand factor 0.30, storage factor 1.25, 70% usable']
-    ];
+      ['Sizing basis', R.bldg==='other'
+        ? 'ASHRAE service water heating, apartment column — demand factor 0.30, storage factor 1.25, 70% usable'
+        : (R.basis||'')+', clause 3 — Design factors']
+    );
     heading('Input Parameters', inputRows.length*6.5+6);
     kvRows(inputRows);
 
@@ -3181,10 +3407,10 @@ async function domHeatDownloadPDF(){
     if(R.eco&&(!R.eff||R.eco.md.m!==R.eff.md.m)) orow(R.eco,'Economical',[138,106,26],[250,240,205],'Lowest total installed capacity at the same unit count.');
     y+=3;
 
-    heading('ASHRAE Fixture Demand', R.demandRows.length*6.5+8);
+    heading(R.bldg==='other'?'ASHRAE Fixture Demand':'Daily Hot Water Consumption', R.demandRows.length*6.5+8);
     kvRows(R.demandRows.map(r=>[r.k,r.v]));
 
-    heading('Corrected to Project Conditions', R.projRows.length*6.5+8);
+    heading(R.bldg==='other'?'Corrected to Project Conditions':'Storage & Project Conditions', R.projRows.length*6.5+8);
     kvRows(R.projRows.map(r=>[r.k,r.v]));
 
     // full range
@@ -3213,7 +3439,9 @@ async function domHeatDownloadPDF(){
     heading('Engineering Justification',paraH(R.just));
     para(R.just);
 
-    const method='Demand follows ASHRAE service water heating practice for apartments: each fixture is taken at its tabulated hourly hot water demand at 60 °C (shower 30 gph, private lavatory basin 2 gph, bathtub 20 gph, kitchen sink 10 gph, dishwasher 15 gph, laundry 20 gph). The sum is the possible maximum demand; multiplying by the apartment demand factor of 0.30 gives the probable demand, and multiplying that by the storage factor of 1.25 gives the required storage, both at the 60 °C reference. Volumes are then corrected to the project set point by the ratio (60 - cold inlet) / (set point - cold inlet), and the nominal tank size is the usable figure divided by the 0.70 usable allowance. Recovery rate is the heat-pump output at the project lift, excluding the electric booster. Daily demand uses 30 US gallons per occupant per day at 60 °C, the midpoint of the ASHRAE 20 to 40 range.';
+    const METHOD_ASHRAE='Demand follows ASHRAE service water heating practice for apartments, which Dubai Municipality Circular 183 of 2011 names for buildings other than villas and labour accommodation: each fixture is taken at its tabulated hourly hot water demand at 60 C (shower 30 gph, private lavatory basin 2 gph, bathtub 20 gph, kitchen sink 10 gph, dishwasher 15 gph, laundry 20 gph). The sum is the possible maximum demand; multiplying by the apartment demand factor of 0.30 gives the probable demand, and multiplying that by the storage factor of 1.25 gives the required storage, both at the 60 C reference. Volumes are then corrected to the project set point by the ratio (60 - cold inlet) / (set point - cold inlet), and the nominal tank size is the usable figure divided by the 0.70 usable allowance. Recovery rate is the heat-pump output at the project lift, excluding the electric booster. Daily demand uses 30 US gallons per occupant per day at 60 C, the midpoint of the ASHRAE 20 to 40 range.';
+    const METHOD_DM='Demand follows Dubai Municipality Circular No. 183 of 2011, Technical Specifications of Solar Heater System Used Within the Emirate of Dubai, clause 3 Design factors, which sets the average daily consumption of hot water. For villas this is 50 litres per full bathroom, 30 litres per bathroom without shower and 80 litres for the kitchen; for labour accommodation 20 litres per labor, 1000 litres for a central kitchen and 600 litres for ablution. Bathtubs are not covered by the Circular and carry a declared Aguaman allowance of '+DM_TUB+' litres per day each. The Circular requires a minimum hot water storage capacity of 75 percent of the total daily consumption; Aguaman applies a further design margin of x'+DM_MARGIN+'. The Circular sets 60 C hot water storage, for Legionella control per the Dubai Municipality Public Health and Safety Department guidelines, and a 20 C design supply water temperature; where the project set point or inlet differs, volumes are corrected by the ratio (60 - cold inlet) / (set point - cold inlet). Required recovery is the daily consumption replaced within '+DM_RECHARGE_H+' hours, an Aguaman assumption, and is the heat-pump output at the project lift with the electric booster excluded. Where a solar water heating system is fitted, the Circular requires it to provide 75 percent of the hot water demand and the supplementary heater to operate only after the solar contribution is exhausted.';
+    const method = R.bldg==='other' ? METHOD_ASHRAE : METHOD_DM;
     heading('Method & Assumptions',paraH(method,7.8));
     para(method,7.8);
 

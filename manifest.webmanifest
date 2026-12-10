@@ -1,11 +1,10 @@
 {
   "name": "Aguaman SelectPro",
   "short_name": "SelectPro",
-  "description": "Heat pump selection tools by Aguaman: pool heating & cooling, domestic water chillers, industrial high-temperature heat pumps, and ROI analysis — with engineered PDF reports.",
+  "description": "Heat pump selection tools by Aguaman: pool heating & cooling, domestic water chillers, commercial high-temperature heat pumps, and ROI analysis — with engineered PDF reports.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
   "background_color": "#dbe4ff",
   "theme_color": "#3d6bff",
   "icons": [
