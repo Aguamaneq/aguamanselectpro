@@ -1,8 +1,10 @@
 /* Aguaman SelectPro — service worker */
-const CACHE = 'aguaman-selectpro-v2';
+const CACHE = 'aguaman-selectpro-v3';
 const SHELL = [
   './',
   './index.html',
+  './vendor-jspdf.js',
+  './assets.js',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',
