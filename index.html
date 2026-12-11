@@ -769,6 +769,7 @@ select option{background:var(--bg2);color:var(--ink)}
             <option value="">— select —</option>
             <option value="air">Air source (APH Series)</option>
             <option value="water">Water source (AMWS Series)</option>
+            <option value="amch">Multi-functional (AMCH Series)</option>
           </select>
         </div>
         <div class="field">
@@ -861,7 +862,7 @@ select option{background:var(--bg2);color:var(--ink)}
         <p class="hint" style="margin-top:10px;">* Corrected to your source and tank temperatures (rated value in brackets). COP and L/h estimated at the same conditions.</p>
       </div>
 
-      <div class="card" style="display:none;">
+      <div class="card" id="dsCardInd" style="display:none;">
         <div class="card-label">Technical Datasheet — Selected Models</div>
         <div class="table-scroll">
           <table class="gtable" id="dsTableInd">
@@ -872,6 +873,8 @@ select option{background:var(--bg2);color:var(--ink)}
         <p class="hint ds-note" style="margin-top:10px;"></p>
         <p class="hint" style="margin-top:4px;">Aguaman reserves the right to modify these specifications without notice.</p>
       </div>
+
+      <div class="card" id="indByproduct" style="display:none;"></div>
 
       <div class="card"><div class="just" id="indJust"></div></div>
 
@@ -1316,6 +1319,30 @@ function dsSpecs(code){
     ['Source side pipe size','',M.srcDn],
     ['Protections','',C.prot],['Noise','dB',M.noise],
     ['Dimensions (L*W*H)','mm',M.dim],['Net weight','kg',M.nw]];}
+  const X=AMCH[code];
+  if(X){const C=AMCH_COMMON;return[
+    ['Nominal size','HP',X.hp],
+    ['Heating capacity (1)','kW',X.cap],['Heating power input','kW',X.pw],
+    ['Heating current','A',X.amp],['Performance coefficient (COP)','',X.cop],
+    ['Rated hot water output','',C.ratedOut],['Maximum hot water output','°C',X.tmax],
+    ['Cooling capacity (2)','kW',X.coolCap],['Cooling power input','kW',X.coolPw],
+    ['Cooling current','A',X.coolAmp],['Energy efficiency ratio (EER)','',X.eer],
+    ['Simultaneous cooling (3)','kW',X.simCool],['Simultaneous heating (3)','kW',X.simHeat],
+    ['Simultaneous power input','kW',X.simPw],['Simultaneous current','A',X.simAmp],
+    ['Power supply','',C.supply],
+    ['Compressor type','',C.compType],['Compressor quantity','set',X.compQty],
+    ['Refrigerant','',C.refrig],
+    ['Fan quantity','set',C.fanQty],['Fan type','',C.fanType],['Air flow','m³/h',X.fanAir],
+    ['Hot water heat exchanger','',X.hotHx],['Hot water exchanger material','',C.hotMat],
+    ['Hot water flow','m³/h',X.flow],['Hot water pipe size','',X.dn],
+    ['Hot water pressure drop','kPa',X.dp],
+    ['Chilled water heat exchanger','',C.chHx],['Chilled water exchanger material','',C.chMat],
+    ['Chilled water flow','m³/h',X.chFlow],['Chilled water pipe size','',X.chDn],
+    ['Chilled water pressure drop','kPa',X.chDp],
+    ['Minimum chilled water outlet','°C',X.minCh],
+    ['Operating ambient range','°C',X.envMin+' to '+C.envMax],
+    ['Noise','dB(A)',X.noise],
+    ['Dimensions (L*W*H)','mm',X.dim],['Net weight','kg',X.nw]];}
   return null;
 }
 
@@ -1332,7 +1359,10 @@ function dsBuild(eff,eco){
   if(!live.length) return null;
   const specs=live.map(c=>dsSpecs(c.m));
   const rows=specs[0].map((r,i)=>[r[0],r[1]].concat(specs.map(s=>s[i]?s[i][2]:'—')));
-  return {cols:live.map(c=>({m:c.m,role:c.roles.join(' · ')})),rows,
+  const legend = live.some(c=>typeof AMCH!=='undefined' && AMCH[c.m])
+    ? '(1) Heating: outside 20/15 °C, hot water outlet 60 °C — the selection basis. (2) Cooling: outside 35 °C, chilled water outlet 18 °C, chiller duty only. (3) Simultaneous: chilled water 7 °C with hot water 45 °C.'
+    : '';
+  return {cols:live.map(c=>({m:c.m,role:c.roles.join(' · ')})),rows, legend,
           missing:cols.filter(c=>!dsSpecs(c.m)).map(c=>c.m)};
 }
 
@@ -1347,7 +1377,10 @@ function dsRender(tableId,ds){
     '<tr><td style="white-space:normal;">'+r[0]+'</td><td>'+(r[1]||'')+'</td>'+
     r.slice(2).map(v=>'<td style="white-space:normal;">'+(v===''||v===null||v===undefined?'—':v)+'</td>').join('')+'</tr>').join('');
   const note=card&&card.querySelector('.ds-note');
-  if(note) note.textContent=ds.missing.length?('Datasheet not yet loaded for: '+ds.missing.join(', ')+'.'):'';
+  if(note){
+    const miss=ds.missing.length?('Datasheet not yet loaded for: '+ds.missing.join(', ')+'. '):'';
+    note.textContent=miss+(ds.legend||'');
+  }
 }
 
 /* PDF — returns the new y */
@@ -1393,6 +1426,11 @@ function dsPDFSection(doc,ds,S){
   if(ds.missing.length){
     br(8); doc.setFont(SANS,'normal'); doc.setFontSize(7.2); doc.setTextColor(...GRAY);
     doc.text(pdfSafe('Datasheet not yet loaded for: '+ds.missing.join(', ')+'.'),MARGIN,y); y+=5;
+  }
+  if(ds.legend){
+    const lg=doc.splitTextToSize(pdfSafe(ds.legend),MAXW);
+    br(lg.length*3.4+4); doc.setFont(SANS,'normal'); doc.setFontSize(7.2); doc.setTextColor(...GRAY);
+    doc.text(lg,MARGIN,y); y+=lg.length*3.4+2;
   }
   br(8); doc.setFont(SANS,'normal'); doc.setFontSize(7.2); doc.setTextColor(...GRAY);
   doc.text('Aguaman reserves the right to modify these specifications without notice.',MARGIN,y);
@@ -1788,9 +1826,58 @@ function genDom(){
 }
 
 /* ================================================================
-   TAB 3 - COMMERCIAL HIGH-TEMPERATURE (APH air / AMWS water source)
+   TAB 3 - COMMERCIAL HIGH-TEMPERATURE
+   APH air source / AMWS water source / AMCH multi-functional.
    Single catalogue rating point per model — applied as rated.
+   AMCH is always selected on its heating block; cooling is a by-product.
 ================================================================= */
+/* ---------------------------------------------------------------
+   AMCH — MULTI-FUNCTIONAL HEAT PUMP
+   AGUAMAN compiled catalogue 16-26, Technical Specification.
+   Selection is always made on the HEATING block, per Aguaman:
+   cooling is a by-product of the heating function.
+     Heating : outside 20/15 °C, hot water outlet 60 °C
+     Cooling : outside 35 °C, chilled water outlet 18 °C  (chiller only)
+     Simultaneous : chilled water 7 °C + hot water 45 °C
+   AMCH-60M simultaneous figures restated to satisfy the energy
+   balance heating = cooling + power input, which the other three
+   models meet: catalogue prints 43 kW / 77 kW / 2.3 A.
+---------------------------------------------------------------- */
+const AMCH={
+  'AMCH-15M':{hp:15, cap:38,  pw:12.6, amp:23,  cop:3.0, tmax:70,
+              coolCap:39,  coolPw:10.8, coolAmp:20, eer:3.6,
+              simCool:33,  simHeat:44,  simPw:11.5, simAmp:21,
+              flow:'9',   dn:'G2-1/2"', dp:'53', chFlow:'16', chDn:'G3"',  chDp:'39',
+              compQty:'1', fanAir:'7000×2',  noise:'69', minCh:10, envMin:-7,
+              dim:'1700*950*2050',   nw:380,  hotHx:'Shell in tube'},
+  'AMCH-25M':{hp:25, cap:60,  pw:19.3, amp:35,  cop:3.1, tmax:70,
+              coolCap:66,  coolPw:16.9, coolAmp:32, eer:3.9,
+              simCool:49,  simHeat:68,  simPw:19.5, simAmp:35,
+              flow:'15',  dn:'DN65',    dp:'53', chFlow:'21', chDn:'DN80', chDp:'47',
+              compQty:'2', fanAir:'12500×2', noise:'69', minCh:5,  envMin:-7,
+              dim:'2000*950*2050',   nw:660,  hotHx:'Shell in tube'},
+  'AMCH-60M':{hp:60, cap:145, pw:52,   amp:93,  cop:2.8, tmax:80,
+              coolCap:115, coolPw:37.8, coolAmp:70, eer:3.04,
+              simCool:100, simHeat:143, simPw:43,   simAmp:77,
+              flow:'20',  dn:'DN80',    dp:'43', chFlow:'36', chDn:'DN80', chDp:'54',
+              compQty:'4', fanAir:'56000×2', noise:'72', minCh:5,  envMin:-5,
+              dim:'2240*1260*2100',  nw:1400, hotHx:'Plate'},
+  'AMCH-80M':{hp:80, cap:176, pw:65,   amp:118, cop:2.7, tmax:75,
+              coolCap:160, coolPw:46.5, coolAmp:88, eer:3.44,
+              simCool:126, simHeat:190, simPw:67,   simAmp:120,
+              flow:'46',  dn:'DN100',   dp:'53', chFlow:'28', chDn:'DN80', chDp:'43',
+              compQty:'4', fanAir:'72000×2', noise:'73', minCh:5,  envMin:-5,
+              dim:'2240*2760*2300',  nw:2900, hotHx:'Shell in tube'}
+};
+const AMCH_COMMON={
+  supply:'380-415 V / 3 Ph / 50 Hz', refrig:'R134a', compType:'Scroll',
+  fanQty:'2', fanType:'Axial',
+  chHx:'Shell in tube', chMat:'PVC shell, titanium pipe',
+  hotMat:'PPR shell, titanium pipe',
+  envMax:53, ratedOut:'60 °C', coolRated:'Chilled water 18 °C at 35 °C ambient',
+  simRated:'Chilled water 7 °C with hot water 45 °C'
+};
+
 const HT={
   air:{
     key:'air', label:'Air-source high-temperature heat pump', series:'APH Series',
@@ -1827,16 +1914,26 @@ const HT={
       {m:'AMWS145',cap:146,pw:48.67,cop:3.0,flow:'42',dn:'DN80',lph:2787},
       {m:'AMWS190',cap:190,pw:63.33,cop:3.0,flow:'54.3',dn:'DN80',lph:3628}
     ]
+  },
+  amch:{
+    key:'amch', label:'Multi-functional heat pump', series:'AMCH Series',
+    rated:'Water 20-60 °C · Outside 20 °C DB / 15 °C WB', maxOut:80, ratedOut:60,
+    tsR:20, tsMin:-5, tsMax:53, srcName:'air',
+    models:Object.keys(AMCH).map(k=>({
+      m:k, cap:AMCH[k].cap, pw:AMCH[k].pw, cop:AMCH[k].cop, tmax:AMCH[k].tmax,
+      flow:AMCH[k].flow, dn:AMCH[k].dn
+    }))
   }
 };
 const IND_FEAT={
   air:{label:'Air-source high-temperature — APH Series',items:['Water temperature up to 80°C','Copeland compressor','Japan Saginomya EEV','Chlorine-resistant heat exchanger (open circuit)','R134A refrigerant','BMS RS485 interface','Designed for T3 condition (harsh weather)']},
-  water:{label:'Water-source high-temperature — AMWS Series',items:['Saves up to 75% energy vs resistive heating','Copeland / Danfoss / Panasonic compressors','Japan Saginomya EEV','Chlorine-resistant heat exchanger','Power-off memory & auto defrosting','High discharge temperature sensor','R134A refrigerant']}
+  water:{label:'Water-source high-temperature — AMWS Series',items:['Saves up to 75% energy vs resistive heating','Copeland / Danfoss / Panasonic compressors','Japan Saginomya EEV','Chlorine-resistant heat exchanger','Power-off memory & auto defrosting','High discharge temperature sensor','R134A refrigerant']},
+  amch:{label:'Multi-functional heat pump — AMCH Series',items:['Hot water and chilled water from one machine','Hot water up to 80°C depending on model','Cooling produced as a by-product of the heating duty','Scroll compressors, R134A refrigerant','Japan Saginomya EEV','Titanium pipe heat exchangers for open circuit','BMS RS485 interface','Designed for T3 condition (harsh weather)']}
 };
 const AMB_PLANT=25, U_IND_TANK=1.5;
 
 /* ---- Temperature correction, calibrated to the catalogue rating point ---- */
-const IND_APPR={air:10,water:5}, IND_COND_APPR=5;
+const IND_APPR={air:10,water:5,amch:10}, IND_COND_APPR=5;   /* AMCH is air-source */
 function indRawC(src,Ts,Tw){
   const Tev=Ts-IND_APPR[src], Tcd=Tw+IND_COND_APPR;
   const gap=Math.max(15,Tcd-Tev);
@@ -1871,6 +1968,7 @@ document.getElementById('indSource').addEventListener('change',e=>{
   const v=e.target.value, lab=document.getElementById('indSrcTempLabel'), inp=document.getElementById('indSrcTemp');
   if(v==='air'){ lab.textContent='Design air temperature (°C)'; inp.value=20; }
   else if(v==='water'){ lab.textContent='Source water temperature (°C)'; inp.value=12; }
+  else if(v==='amch'){ lab.textContent='Design air temperature (°C)'; inp.value=20; }
   else { lab.textContent='Source temperature (°C)'; inp.value=''; }
 });
 
@@ -1890,11 +1988,13 @@ function genInd(){
   if(To<=Ti){toast('Target outlet must be above inlet temperature.');return;}
   const cfg=HT[src];
   if(To>cfg.maxOut){toast(`Target exceeds the maximum ${cfg.maxOut}°C outlet of this range.`);return;}
-  if(Ts<cfg.tsMin||Ts>cfg.tsMax){toast(`${src==='air'?'Air':'Source water'} temperature must be within ${cfg.tsMin}-${cfg.tsMax}°C for this range.`);return;}
+  const reach=cfg.models.filter(md=>(md.tmax||cfg.maxOut)>=To);
+  if(!reach.length){toast(`No ${cfg.series} model reaches a ${To}°C outlet.`);return;}
+  if(Ts<cfg.tsMin||Ts>cfg.tsMax){toast(`${src==='water'?'Source water':'Air'} temperature must be within ${cfg.tsMin}-${cfg.tsMax}°C for this range.`);return;}
   if(mode==='batch'&&!(tankL>0&&t>0)){toast('Enter batch volume and heat-up time.');return;}
   if(mode==='flow'&&!(F>0)){toast('Enter the flow rate.');return;}
 
-  window.ACTIVE={models:cfg.models};
+  window.ACTIVE={models:reach};
   const FX=indFactors(src,Ts);
   const dT=To-Ti;
   let q1,qloss=0,rows,modeDesc,capbar,capStart,capEnd;
@@ -1933,7 +2033,7 @@ function genInd(){
   document.getElementById('indDate').textContent=new Date().toLocaleString();
   if(eff){
     document.getElementById('indFinalModel').innerHTML=`<b>${cfgLabel(eff)}</b>`;
-    document.getElementById('indFinalMeta').innerHTML=`Total: <b>${kw(eff.total)}</b><br>Coverage: <b>${pct((eff.total/P)*100)}</b><br>Duty: <b>Hot water ${To}°C</b><br>Source: <b>${src==='air'?'Air':'Water'}</b>`;
+    document.getElementById('indFinalMeta').innerHTML=`Total: <b>${kw(eff.total)}</b><br>Coverage: <b>${pct((eff.total/P)*100)}</b><br>Duty: <b>Hot water ${To}°C</b><br>Source: <b>${src==='water'?'Water':'Air'}</b>${src==='amch'?' · Multi-functional':''}`;
   }else{
     document.getElementById('indFinalModel').textContent='No solution found';
     document.getElementById('indFinalMeta').textContent='';
@@ -1965,8 +2065,29 @@ function genInd(){
     `<tr><td><b>${md.m}</b></td><td>${(md.cap*capbar).toFixed(1)} kW (rated ${md.cap})</td><td>${md.pw}</td><td>${(md.cop*copF).toFixed(2)}</td><td>${Math.round(lphOf(md)*capbar)}</td><td>${md.flow}</td><td>${md.dn}</td></tr>`
   ).join('')||'<tr><td colspan="7" style="text-align:center;color:var(--ink3);">—</td></tr>';
 
+  /* AMCH — cooling available as a by-product of the selected heating duty */
+  const byp=document.getElementById('indByproduct');
+  if(byp){
+    if(src==='amch' && eff){
+      const sel=eff.models.map(m=>({x:AMCH[m.m],u:m.units})).filter(o=>o.x);
+      const tot=(f)=>sel.reduce((a,o)=>a+o.u*f(o.x),0);
+      const simCool=tot(x=>x.simCool), simHeat=tot(x=>x.simHeat), coolOnly=tot(x=>x.coolCap);
+      byp.style.display='block';
+      byp.innerHTML=`
+        <div class="card-label">Cooling By-Product — ${cfgLabel(eff)}</div>
+        <div class="summary-strip">
+          <div class="stat"><div class="sl">Simultaneous cooling</div><div class="sv">${simCool.toFixed(0)}<span class="su">kW</span></div></div>
+          <div class="stat"><div class="sl">Simultaneous heating</div><div class="sv">${simHeat.toFixed(0)}<span class="su">kW</span></div></div>
+          <div class="stat"><div class="sl">Chiller-only cooling</div><div class="sv">${coolOnly.toFixed(0)}<span class="su">kW</span></div></div>
+          <div class="stat"><div class="sl">Chilled water</div><div class="sv">7<span class="su">°C</span></div></div>
+        </div>
+        <p class="hint" style="margin-top:10px;">Selection is made on the heating duty. These figures are what the same machines deliver on the chilled water side at the catalogue simultaneous condition — chilled water 7 °C with hot water 45 °C — and at the chiller-only condition of 18 °C chilled water at 35 °C ambient. Cooling is a by-product of the heating function and is not sized here; confirm the chilled water circuit separately.</p>`;
+    } else { byp.style.display='none'; byp.innerHTML=''; }
+  }
+
   const proj=document.getElementById('indProject').value.trim()||'this project';
   let j=`For <b>${proj}</b> (${modeDesc.toLowerCase()}), the process requires <b>${kw(q1)}</b>${mode==='batch'?` plus <b>${kw(qloss)}</b> of standing loss from the insulated tank`:''}. With a design margin of ×${SF.toFixed(2)}, the required heating duty is <b>${kw(P)}</b> at ${To}°C outlet. Unit capacities were corrected for a ${cfg.srcName} temperature of <b>${Ts}°C</b> and the ${mode==='batch'?`tank temperature rising from ${Ti}°C to ${To}°C`:`${To}°C operating temperature`}, calibrated to the catalogue rating point (${cfg.rated}).`;
+  if(src==='amch') j+=` The ${cfg.series} is selected on its heating duty; the chilled water it produces is a by-product of that duty and is reported for information only.`;
   if(eff)j+=` The efficient option (${cfgLabel(eff)}) minimises unit count while meeting the calculated duty.`;
   if(eco)j+=` The economical option (${cfgLabel(eco)}) targets a near-exact match within ±10 kW.`;
   j+=` <i>All selections should be verified by an Aguaman engineer prior to procurement.</i>`;
@@ -1978,8 +2099,13 @@ function genInd(){
     <div class="features-grid">${feat.items.map(f=>`<div class="feature-item"><span class="feature-bullet"></span><span>${f}</span></div>`).join('')}</div>`;
 
   const dsData=dsBuild(eff,eco); dsRender('dsTableInd',dsData);
+  const amchBy = (src==='amch' && eff)
+    ? (()=>{ const sel=eff.models.map(m=>({x:AMCH[m.m],u:m.units})).filter(o=>o.x);
+             const tot=f=>sel.reduce((a,o)=>a+o.u*f(o.x),0);
+             return {simCool:tot(x=>x.simCool), simHeat:tot(x=>x.simHeat), coolOnly:tot(x=>x.coolCap)}; })()
+    : null;
   window.IND_REPORT={
-    ds:dsData,
+    ds:dsData, amchBy,
     date:new Date().toLocaleString(),
     proj:document.getElementById('indProject').value.trim()||'—',
     src, srcLabel:cfg.label+' — '+cfg.series, rated:cfg.rated, ratedOut:cfg.ratedOut, maxOut:cfg.maxOut,
@@ -2772,7 +2898,7 @@ async function indDownloadPDF(){
       ['Project', R.proj],
       ['Duty', 'Process hot water — '+(R.mode==='batch'?'batch tank heating':'continuous flow')],
       ['Heat pump range', R.srcLabel],
-      ['Source of heating', R.src==='air'?'Air source':'Water source'],
+      ['Source of heating', R.src==='water'?'Water source':(R.src==='amch'?'Air source (multi-functional)':'Air source')],
     ];
     if(R.mode==='batch'){
       inputRows.push(['Batch volume', R.tankL+' L']);
@@ -2890,6 +3016,19 @@ async function indDownloadPDF(){
     }
     if(R.ds){ y=dsPDFSection(doc,R.ds,{y,MARGIN,MAXW,SANS,TEAL,INK,GRAY}); }
 
+    // 6b. AMCH — cooling available as a by-product
+    if(R.amchBy){
+      const byRows=[
+        ['Simultaneous cooling, 7 C chilled',   R.amchBy.simCool.toFixed(0)+' kW'],
+        ['Simultaneous heating, 45 C hot water', R.amchBy.simHeat.toFixed(0)+' kW'],
+        ['Chiller-only cooling, 18 C at 35 C',   R.amchBy.coolOnly.toFixed(0)+' kW']
+      ];
+      const byNote='Selection is made on the heating duty. These figures are what the selected machines deliver on the chilled water side at the catalogue conditions. Cooling is a by-product of the heating function and is not sized here; the chilled water circuit must be confirmed separately.';
+      heading('Cooling By-Product', byRows.length*6.5+8+paraH(byNote,7.8));
+      kvRows(byRows);
+      para(byNote,7.8);
+    }
+
     // 7. Justification
     heading('Engineering Justification',paraH(R.just));
     para(R.just);
@@ -2909,7 +3048,8 @@ async function indDownloadPDF(){
     }
 
     // 9. Method & assumptions
-    heading('Method & Assumptions',paraH('Batch heat-up load q₁ = m·Cp·(temperature rise)/t with water density 998 kg/m³ and Cp 4.1868 kJ/kg·K; tank standing loss assumes an insulated cylindrical tank (height equal to diameter, U = 1.5 W/m²K) in a 25 °C plant room. Continuous flow load q = m·Cp·(outlet minus inlet temperature) at the entered flow rate. The total, multiplied by the design margin, gives the required heating duty. Unit capacity and COP are corrected for the entered source and tank water temperatures using a refrigeration-cycle (Carnot-ratio) model anchored to the catalogue rating point: evaporating temperature is taken as the source temperature minus a 10 K approach (air) or 5 K approach (water), condensing temperature as the water temperature plus 5 K; the capacity swing is damped to 50% of the theoretical variation and limited to 0.60-1.30 of rating, and for batch duty the capacity is averaged (harmonically) over the rising tank temperature so the heat-up time is genuinely met. At the catalogue rating conditions the model reproduces the printed figures exactly. Selections near the maximum 80 °C outlet or at extreme source temperatures should be reviewed with Aguaman engineering.'));
+    heading('Method & Assumptions',paraH('Batch heat-up load q₁ = m·Cp·(temperature rise)/t with water density 998 kg/m³ and Cp 4.1868 kJ/kg·K; tank standing loss assumes an insulated cylindrical tank (height equal to diameter, U = 1.5 W/m²K) in a 25 °C plant room. Continuous flow load q = m·Cp·(outlet minus inlet temperature) at the entered flow rate. The total, multiplied by the design margin, gives the required heating duty. Unit capacity and COP are corrected for the entered source and tank water temperatures using a refrigeration-cycle (Carnot-ratio) model anchored to the catalogue rating point: evaporating temperature is taken as the source temperature minus a 10 K approach (air) or 5 K approach (water), condensing temperature as the water temperature plus 5 K; the capacity swing is damped to 50% of the theoretical variation and limited to 0.60-1.30 of rating, and for batch duty the capacity is averaged (harmonically) over the rising tank temperature so the heat-up time is genuinely met. At the catalogue rating conditions the model reproduces the printed figures exactly. Selections near the maximum 80 °C outlet or at extreme source temperatures should be reviewed with Aguaman engineering.'
+      + (R.src==='amch' ? ' The AMCH range is selected on its heating block, rated at an outside condition of 20 °C dry bulb / 15 °C wet bulb with a 60 °C hot water outlet; chilled water output is a by-product of that duty and is reported for information only. Maximum hot water outlet varies by model: 70 °C on the 15M and 25M, 80 °C on the 60M and 75 °C on the 80M, and models that cannot reach the target outlet are excluded from selection.' : '')));
     para('Batch heat-up load q₁ = m·Cp·(temperature rise)/t with water density 998 kg/m³ and Cp 4.1868 kJ/kg·K; tank standing loss assumes an insulated cylindrical tank (height equal to diameter, U = 1.5 W/m²K) in a 25 °C plant room. Continuous flow load q = m·Cp·(outlet minus inlet temperature) at the entered flow rate. The total, multiplied by the design margin, gives the required heating duty. Unit capacity and COP are corrected for the entered source and tank water temperatures using a refrigeration-cycle (Carnot-ratio) model anchored to the catalogue rating point: evaporating temperature is taken as the source temperature minus a 10 K approach (air) or 5 K approach (water), condensing temperature as the water temperature plus 5 K; the capacity swing is damped to 50% of the theoretical variation and limited to 0.60-1.30 of rating, and for batch duty the capacity is averaged (harmonically) over the rising tank temperature so the heat-up time is genuinely met. At the catalogue rating conditions the model reproduces the printed figures exactly. Selections near the maximum 80 °C outlet or at extreme source temperatures should be reviewed with Aguaman engineering.');
 
     // 10. Disclaimer
